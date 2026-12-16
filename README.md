@@ -1,4 +1,4 @@
-# Ailen Motta Nails
+# Sistema Ailen Motta Nails
 
 Academia online en ASP.NET Core MVC y EF Core 11. La tienda, las vistas Razor del aula y la administración se sirven desde la misma aplicación. No requiere Node, APIs de terceros ni cuentas de pago para estudiar el curso introductorio.
 
