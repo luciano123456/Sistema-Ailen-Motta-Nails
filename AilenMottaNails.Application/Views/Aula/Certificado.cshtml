@@ -1,0 +1,54 @@
+@model AilenMottaNails.Application.Controllers.Diploma
+@{
+    var inscripcion = Model.Inscripcion;
+    var fecha = inscripcion.Completado!.Value.AddHours(-3)
+        .ToString("d 'de' MMMM 'de' yyyy", System.Globalization.CultureInfo.GetCultureInfo("es-AR"));
+    ViewData["Title"] = "Certificado · " + inscripcion.Curso.Titulo;
+}
+@section Styles {
+    <link rel="stylesheet" href="/aula.css" asp-append-version="true" />
+}
+
+<div class="wrap section aula-diploma">
+    <div class="aula-between aula-top no-print">
+        <a class="aula-link" href="/mis-cursos"><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-left"/></svg> Mis cursos</a>
+        <button class="btn" type="button" data-imprimir>
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#printer"/></svg> Imprimir o guardar PDF
+        </button>
+    </div>
+    <article class="aula-paper">
+        <svg class="aula-branch" viewBox="0 0 160 170" aria-hidden="true">
+            <g id="rama" fill="none" stroke="currentColor" stroke-width="1.2">
+                <path d="M15 166Q20 57 144 18M49 73Q80 66 112 72M26 112Q37 46 23 13"/>
+                <path d="M66 56Q63 24 92 6Q91 34 66 56ZM39 90Q53 77 83 91Q68 105 39 90ZM30 69Q8 56 9 33Q29 41 30 69Z"/>
+                <path d="M93 39Q98 9 144 18Q133 41 93 39ZM82 69Q111 51 132 77Q112 83 82 69ZM17 145Q23 112 66 121Q51 141 17 145Z"/>
+            </g>
+        </svg>
+        <svg class="aula-branch aula-branch-end" viewBox="0 0 160 170" aria-hidden="true"><use href="#rama"/></svg>
+        <div class="aula-brand">Ailen Motta Nails</div>
+        <h1>Certificado de finalización</h1>
+        <p>Se deja constancia de que</p>
+        <strong class="aula-recipient">@inscripcion.Usuario.Nombre</strong>
+        <p>completó todas las clases del curso</p>
+        <h2>@inscripcion.Curso.Titulo</h2>
+        <div class="aula-signatures">
+            <div>
+                <strong>@fecha</strong>
+                <span>Fecha de finalización</span>
+            </div>
+            <div>
+                @if (!string.IsNullOrWhiteSpace(Model.Firma))
+                {
+                    <img src="@Model.Firma" alt="Firma de @Model.Instructor" />
+                }
+                <strong>@Model.Instructor</strong>
+                <span>Docente</span>
+            </div>
+        </div>
+        <small>Código de certificado · @inscripcion.Certificado</small>
+    </article>
+</div>
+
+@section Scripts {
+    <script src="/aula.js" asp-append-version="true"></script>
+}

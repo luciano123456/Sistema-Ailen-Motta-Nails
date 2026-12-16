@@ -1,0 +1,139 @@
+@model AilenMottaNails.Application.Controllers.Clase
+@{
+    var avance = Model.Avance;
+    var curso = avance.Inscripcion.Curso;
+    var leccion = Model.Leccion;
+    var progreso = avance.Estado(leccion);
+    var completa = progreso?.Completa == true;
+    var segundos = progreso?.Segundos ?? 0;
+    var numero = Array.IndexOf(avance.Lecciones, leccion) + 1;
+    var total = avance.Lecciones.Length;
+    var hechas = avance.Completas;
+    ViewData["Title"] = leccion.Titulo + " · " + curso.Titulo;
+}
+@section Styles {
+    <link rel="stylesheet" href="/aula.css" asp-append-version="true" />
+}
+
+<div class="wrap section aula-player" data-aula data-curso="@curso.Id" data-leccion="@leccion.Id" data-segundos="@segundos">
+    <div class="aula-between aula-top">
+        <a href="/mis-cursos" class="aula-link"><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-left"/></svg> Mis cursos</a>
+        <a href="#temario" class="aula-link aula-jump">Ver clases</a>
+    </div>
+    <div class="aula-layout">
+        <article>
+            <span class="eyebrow">Clase @numero de @total</span>
+            <h1>@leccion.Titulo</h1>
+            @if (!string.IsNullOrWhiteSpace(leccion.Video))
+            {
+                <video controls playsinline preload="metadata" poster="@curso.Imagen" src="@leccion.Video" aria-label="@leccion.Titulo">
+                    Tu navegador no admite este video.
+                </video>
+                @if (!completa)
+                {
+                    <div class="aula-between aula-small aula-watched">
+                        <span class="muted">Mirá al menos el 90 % del video para completar la clase.</span>
+                        <strong data-visto>@(100L * segundos / Math.Max(1, leccion.Duracion)) % visto</strong>
+                    </div>
+                    <progress aria-label="Video visto" max="@Math.Max(1, leccion.Duracion)" value="@segundos" data-barra></progress>
+                }
+            }
+            @if (!string.IsNullOrWhiteSpace(leccion.Texto))
+            {
+                <div class="aula-text">@leccion.Texto</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(leccion.Pdf))
+            {
+                <div class="aula-between aula-pdf">
+                    <div>
+                        <strong>Material de la clase</strong>
+                        <div class="aula-small muted" data-material role="status">
+                            @(progreso?.Abierto == true ? "PDF abierto" : "Abrí el PDF para completar la clase.")
+                        </div>
+                    </div>
+                    <button type="button" class="btn outline" data-pdf>
+                        <svg class="icon" aria-hidden="true"><use href="/icons.svg#file-text"/></svg> Abrir PDF
+                    </button>
+                </div>
+            }
+            <p role="alert" class="error" data-error hidden></p>
+            <div class="aula-actions aula-next">
+                @if (!completa)
+                {
+                    <button class="btn" type="button" data-completar disabled="@(!avance.Lista(leccion))">
+                        @(numero == total ? "Finalizar curso" : "Completar clase")
+                        <svg class="icon" aria-hidden="true"><use href="/icons.svg#check"/></svg>
+                    </button>
+                }
+                else
+                {
+                    <span class="aula-done"><svg class="icon" aria-hidden="true"><use href="/icons.svg#check"/></svg> Clase completada</span>
+                    @if (numero < total)
+                    {
+                        <a class="btn" href="/aula/@(curso.Id)?leccionId=@(avance.Lecciones[numero].Id)">
+                            Siguiente clase <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"/></svg>
+                        </a>
+                    }
+                    else if (avance.CertificadoDisponible)
+                    {
+                        <a class="btn" href="/certificado/@curso.Id">Ver certificado</a>
+                    }
+                }
+            </div>
+        </article>
+
+        <nav id="temario" class="aula-index" aria-label="Clases del curso">
+            <div class="aula-summary">
+                <span class="eyebrow">Tu curso</span>
+                <h2>@curso.Titulo</h2>
+                <div class="aula-between aula-small">
+                    <span>@hechas de @total @(total == 1 ? "clase completa" : "clases completas")</span>
+                    <strong>@(100 * hechas / total) %</strong>
+                </div>
+                <progress aria-label="Avance del curso" max="@total" value="@hechas"></progress>
+            </div>
+            <ol>
+                @for (var i = 0; i < total; i++)
+                {
+                    var clase = avance.Lecciones[i];
+                    <li>
+                        @if (i <= hechas)
+                        {
+                            <a href="/aula/@(curso.Id)?leccionId=@clase.Id" aria-current="@(leccion.Id == clase.Id ? "step" : "false")">
+                                <span class="aula-number">@((i + 1).ToString("00"))</span>
+                                @clase.Titulo
+                                <svg class="icon" role="img" aria-label="@(i < hechas ? "Completa" : "Disponible")">
+                                    <use href="/icons.svg#@(i < hechas ? "check" : "play")"/>
+                                </svg>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="muted">
+                                <span class="aula-number">@((i + 1).ToString("00"))</span>
+                                @clase.Titulo
+                                <svg class="icon" role="img" aria-label="Bloqueada"><use href="/icons.svg#lock"/></svg>
+                            </span>
+                        }
+                    </li>
+                }
+            </ol>
+            @if (avance.CertificadoDisponible)
+            {
+                <a class="aula-diploma-link" href="/certificado/@curso.Id">
+                    <svg class="icon" aria-hidden="true"><use href="/icons.svg#award"/></svg> Ver certificado
+                </a>
+            }
+            else
+            {
+                <span class="aula-diploma-link muted">
+                    <svg class="icon" aria-hidden="true"><use href="/icons.svg#award"/></svg> Certificado al finalizar
+                </span>
+            }
+        </nav>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/aula.js" asp-append-version="true"></script>
+}
