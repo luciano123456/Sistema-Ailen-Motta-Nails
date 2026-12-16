@@ -1,0 +1,43 @@
+@model Curso
+@{
+    ViewData["Title"] = Model.Titulo;
+    var signed = User.Identity?.IsAuthenticated == true;
+}
+<section class="section wrap">
+    <a href="/#cursos" class="row muted"><svg class="icon"><use href="/icons.svg#arrow-left"/></svg>Todos los cursos</a>
+    <div class="split detail">
+        <img src="@Model.Imagen" alt="@Model.Titulo">
+        <div class="stack">
+            <div class="eyebrow line">Nivel @Model.Nivel</div>
+            <h1>@Model.Titulo</h1>
+            <p>@Model.Descripcion</p>
+            <p class="row"><svg class="icon"><use href="/icons.svg#award"/></svg>Certificado de finalización · Online</p>
+            @if (ViewBag.Inscripta)
+            { <a href="/aula/@Model.Id" class="btn">Continuar curso</a> }
+            else
+            {
+                <h3>@Catalogo.Precio(Model.Precio) @(Model.Precio == 0 ? "" : "ARS")</h3>
+                @if (Model.Muestra)
+                {
+                    <p class="muted">Próximamente · Temario y precio de muestra. Inscripciones cerradas.</p>
+                    <a href="/#cursos" class="btn outline">Ver otros cursos</a>
+                }
+                else
+                {
+                    <button id="enroll" class="btn" data-course="@Model.Id" data-price="@Model.Precio">
+                        @(Model.Precio == 0 ? "Empezar gratis" : "Comprar con Mercado Pago") <svg class="icon"><use href="/icons.svg#arrow-right"/></svg>
+                    </button>
+                    @if(!signed) { <small class="muted">Necesitás una cuenta para guardar tu avance.</small> }
+                    <p class="error" id="purchase-error" role="alert"></p>
+                }
+            }
+        </div>
+    </div>
+    <h2>Programa <em>del curso</em></h2>
+    @foreach (var l in Model.Lecciones)
+    {
+        <div class="lesson-line row"><span class="muted">@l.Orden.ToString("00")</span>@l.Titulo
+            <small class="muted">@(l.Video != null ? "Video" : l.Pdf != null ? "PDF" : "Lectura")</small>
+        </div>
+    }
+</section>

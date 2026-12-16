@@ -1,0 +1,77 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var signed = User.Identity?.IsAuthenticated == true;
+    var admin = User.IsInRole("Admin");
+}
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+    <meta name="theme-color" content="#fffaf8">
+    <meta name="description" content="Estudiá manicura rusa con Ailen Motta. Cursos online de uñas, técnica en seco, esmaltado y nivelación con certificado digital.">
+    <title>@ViewData["Title"] · Ailen Motta Nails</title>
+    <link rel="icon" href="/marca.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/site.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-session="@(signed ? "yes" : "no")">
+<header class="masthead no-print">
+    <div class="wrap bar">
+        <a href="/" class="brand" aria-label="Ailen Motta Nails, inicio">Ailen Motta<small>NAILS</small></a>
+        <nav id="menu" aria-label="Principal">
+            <a href="/#inicio">Inicio</a><a href="/#cursos">Cursos</a><a href="/#sobre-mi">Sobre mí</a><a href="/#preguntas">Preguntas frecuentes</a>
+            @if (signed)
+            {
+                @if (admin) { <a href="/administracion">Panel</a> }
+                <button class="mobile" data-exit>Cerrar sesión</button>
+            }
+            else { <button class="mobile" data-auth="ingresar">Ingresar</button> }
+        </nav>
+        <div class="actions">
+            @if (signed)
+            {
+                <a class="btn" href="/mis-cursos"><svg class="icon"><use href="/icons.svg#book-open"/></svg>Mis cursos</a>
+                <button class="desktop" title="Cerrar sesión" aria-label="Cerrar sesión" data-exit><svg class="icon"><use href="/icons.svg#log-out"/></svg></button>
+            }
+            else
+            {
+                <button class="desktop row" data-auth="ingresar"><svg class="icon"><use href="/icons.svg#user-round"/></svg>Ingresar</button>
+                <button class="btn" data-auth="registro">Crear cuenta</button>
+            }
+            <button aria-label="Menú" class="mobile" id="toggle" aria-expanded="false" aria-controls="menu"><svg class="icon"><use href="/icons.svg#menu"/></svg></button>
+        </div>
+    </div>
+</header>
+<main>@RenderBody()</main>
+<footer class="foot no-print">
+    <div class="wrap">
+        <a href="/" class="brand">Ailen Motta<small>NAILS</small></a>
+        <a href="/#cursos">Cursos</a><a href="/mis-cursos">Mi aula</a><a href="/administracion">Administración</a>
+        <small>© @DateTime.UtcNow.Year Ailen Motta Nails</small>
+    </div>
+</footer>
+@if (!signed)
+{
+    <dialog id="auth" aria-labelledby="authTitle">
+        <button class="close" data-close aria-label="Cerrar"><svg class="icon"><use href="/icons.svg#x"/></svg></button>
+        <div class="eyebrow">Ailen Motta Nails</div>
+        <h2 id="authTitle">Ingresar</h2>
+        <form class="stack">
+            <label>Nombre y apellido<input name="nombre" placeholder="Como figurará en tu certificado" minlength="3" maxlength="100" autocomplete="name" required></label>
+            <label>Correo electrónico<input name="email" type="email" placeholder="tu@email.com" maxlength="254" autocomplete="email" required></label>
+            <label>Contraseña<input name="clave" type="password" placeholder="Mínimo 10 caracteres" minlength="10" maxlength="160" required></label>
+            <p class="error" role="alert"></p>
+            <button class="btn" type="submit">Ingresar</button>
+        </form>
+        <p class="switch"><span>¿No tenés cuenta?</span> <button data-auth="registro">Registrate</button></p>
+        <small class="muted">Usamos tus datos para darte acceso, registrar tu progreso y emitir tu certificado.</small>
+    </dialog>
+}
+<script src="/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
