@@ -1,0 +1,74 @@
+@model Panel
+@{
+    ViewData["Title"] = "Panel de administración";
+    var tabs = new[] {("cursos","Cursos"),("alumnas","Usuarios"),("pagos","Transacciones"),("actividad","Actividad"),("ajustes","Configuración")};
+    string Fecha(DateTime fecha) => fecha.AddHours(-3).ToString("dd/MM/yy HH:mm") + " ART";
+}
+@section Styles { <link rel="stylesheet" href="/admin.css" asp-append-version="true"> }
+<div class="wrap section stack admin">
+    <div class="eyebrow line">Administración</div>
+    <div class="between">
+        <h1>Mi academia</h1>
+        <a class="btn" href="/administracion/curso/0"><svg class="icon"><use href="/icons.svg#plus"/></svg>Nuevo curso</a>
+    </div>
+    <p class="muted">@Model.Cursos.Count(c => c.Publicado) cursos visibles · @Model.Inscriptas inscripciones activas · @(Model.PagosConfigurados ? "Mercado Pago configurado" : "Mercado Pago pendiente de configuración")</p>
+    <div class="filters">
+        @foreach(var (id,text) in tabs){<a href="#@id">@text</a>}
+    </div>
+    <section id="cursos" class="stack" data-tab>
+        @if(Model.Cursos.Any(c => c.Muestra))
+        {
+            <p class="muted">Las muestras no se pueden comprar. Completá el contenido de cada clase para abrir las inscripciones o guardá el curso como borrador para ocultarlo.</p>
+        }
+        @foreach(var curso in Model.Cursos)
+        {
+            <a class="panel row admin-course" href="/administracion/curso/@curso.Id">
+                <img src="@curso.Imagen" alt="" width="96" height="72">
+                <div><strong>@curso.Titulo</strong><div class="muted">@(curso.Publicado ? curso.Muestra ? "Muestra" : "Publicado" : "Borrador") · @Catalogo.Precio(curso.Precio)</div></div>
+                <svg class="icon"><use href="/icons.svg#pencil"/></svg>
+            </a>
+        }
+    </section>
+    <section id="alumnas" class="panel stack" hidden data-tab>
+        <h3>Últimas 100 cuentas</h3>
+        @foreach(var u in Model.Usuarios){
+            <div class="admin-row"><div><strong>#@u.Id · @u.Nombre</strong><p>@u.Email</p></div><span>@u.Rol</span><small>@Fecha(u.Alta)</small></div>
+        }
+    </section>
+    <section id="pagos" class="panel stack" hidden data-tab>
+        <h3>Últimas 100 transacciones</h3>
+        @if(!Model.Pagos.Any()){<p class="muted">Todavía no hay intentos de pago.</p>}
+        @foreach(var p in Model.Pagos){
+            <div class="admin-row">
+                <div><strong>Orden #@p.Id · @p.Curso.Titulo</strong><p>@p.Usuario.Email</p><small>MP: @(p.PagoId ?? "Sin ID") · @p.Referencia</small></div>
+                <strong>@Catalogo.Precio(p.Importe) · @p.Estado</strong><small>@Fecha(p.Actualizado)</small>
+            </div>
+        }
+    </section>
+    <section id="actividad" class="panel stack" hidden data-tab>
+        <h3>Últimos 150 eventos</h3>
+        @foreach(var r in Model.Registros){
+            <div class="admin-row"><div><strong>@r.Evento</strong><p>@r.Detalle</p></div><span>Usuario @(r.UsuarioId?.ToString() ?? "—")</span><small>@Fecha(r.Fecha)</small></div>
+        }
+    </section>
+    <section id="ajustes" hidden data-tab>
+        <form id="settings" class="panel stack">
+            <h3>Mercado Pago</h3>
+            <label>Dominio público de la academia<input name="url" type="url" placeholder="https://..." value="@Model.Ajustes.Url" maxlength="255"></label>
+            <p class="muted">En Mercado Pago Developers, creá una integración Checkout Pro. Configurá el evento Pagos en Webhooks con esta URL:</p>
+            <code id="webhook"></code>
+            <p class="muted">Guardá el Access Token y la firma secreta en el servidor como MP_ACCESS_TOKEN y MP_WEBHOOK_SECRET. No los ingreses en el dominio.</p>
+            <h3>Certificados</h3>
+            <label>Nombre de la instructora<input name="instructor" value="@Model.Ajustes.Instructor" maxlength="100" required></label>
+            @if(Model.Ajustes.Firma != null){
+                <img src="@Model.Ajustes.Firma" alt="Firma actual" width="220">
+                <label class="row"><input name="quitar" type="checkbox"> Quitar firma actual</label>
+            }
+            <label>Foto o imagen de firma<input name="archivo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <small class="muted">Usá una imagen horizontal, con fondo blanco o transparente. Se verá en los certificados, incluso en los emitidos anteriormente. No es una firma digital criptográfica.</small>
+            <p class="error" role="alert"></p>
+            <button class="btn">Guardar configuración</button>
+        </form>
+    </section>
+</div>
+@section Scripts { <script src="/admin.js" asp-append-version="true"></script> }

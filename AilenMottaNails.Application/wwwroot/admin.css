@@ -1,0 +1,22 @@
+.admin{max-width:1040px;overflow-wrap:anywhere}
+.admin .filters,.admin .between{flex-wrap:wrap}
+.admin .filters a{font-size:14px;padding:9px 19px;border-radius:25px;border:1px solid var(--line)}
+.admin .filters a.chosen{background:var(--berry);color:white}
+.admin-course{padding:14px;gap:18px}
+.admin-course img,.covers img{border-radius:10px;aspect-ratio:1.4}
+.admin-course img{max-width:25%}
+.admin-course svg{margin-left:auto;margin-right:8px}
+.admin-course:hover,.covers button:hover{box-shadow:0 2px 15px #58282914}
+.admin-row{border-bottom:1px solid var(--line);display:grid;gap:1rem;grid-template-columns:2fr 1fr auto;align-items:center;padding-bottom:16px;font-size:14px}
+.admin-row small{color:var(--muted)}
+.admin .fields{display:grid;gap:18px;grid-template-columns:1fr 1fr}
+.admin input[type=checkbox]{accent-color:var(--berry);width:19px;height:19px;flex-shrink:0}
+#editor{max-width:800px;counter-reset:topic}
+.topic{margin:0;counter-increment:topic}
+.topic strong::after{content:" " counter(topic)}
+#webhook{background:var(--blush);padding:14px;border-radius:12px}
+@media(max-width:680px){
+    .admin-row,.admin .fields{grid-template-columns:minmax(0,1fr);gap:10px}
+    .admin .filters a{padding:8px 13px;font-size:13px}
+    .admin-course{gap:10px;font-size:14px}
+}

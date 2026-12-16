@@ -1,0 +1,14 @@
+@model Leccion
+<fieldset class="panel stack topic">
+    <div class="between">
+        <strong class="eyebrow">Clase</strong>
+        <button class="muted" type="button" data-delete>Quitar</button>
+    </div>
+    <label>Nombre de la clase<input name="tema" required value="@Model.Titulo" maxlength="160"></label>
+    <label>Texto<textarea rows="5" name="texto" maxlength="30000">@Model.Texto</textarea></label>
+    <div class="fields">
+        <label>Video MP4<input name="video" maxlength="2000" placeholder="https://..." value="@Model.Video"></label>
+        <label>Duración del video en segundos<input name="duracion" type="number" min="0" max="43200" value="@Model.Duracion"></label>
+    </div>
+    <label>PDF<input name="pdf" maxlength="2000" placeholder="https://..." value="@Model.Pdf"></label>
+</fieldset>

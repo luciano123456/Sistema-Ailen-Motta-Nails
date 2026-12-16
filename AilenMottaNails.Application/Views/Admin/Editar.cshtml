@@ -1,0 +1,47 @@
+@model Curso
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nuevo curso" : "Editar curso";
+    bool bloqueado = ViewBag.Bloqueado;
+}
+@section Styles { <link rel="stylesheet" href="/admin.css" asp-append-version="true"> }
+<form id="editor" class="wrap section stack admin" data-id="@Model.Id" data-version="@Model.Version">
+    <a class="row muted" href="/administracion"><svg class="icon"><use href="/icons.svg#arrow-left"/></svg>Volver al panel</a>
+    <h1>@ViewData["Title"]</h1>
+    <div class="panel stack">
+        <label>Título<input name="titulo" maxlength="120" required value="@Model.Titulo"></label>
+        <label>Descripción<textarea name="descripcion" maxlength="2000" required rows="4">@Model.Descripcion</textarea></label>
+        <div class="fields">
+            <label>Nivel
+                <select name="nivel">
+                    @foreach(var nivel in new[]{"Inicial","Intermedio","Avanzado"}){<option selected="@(Model.Nivel == nivel)">@nivel</option>}
+                </select>
+            </label>
+            <label>Precio en ARS (0 para gratis)<input type="number" name="precio" required min="0" max="50000000" value="@Model.Precio"></label>
+        </div>
+        <label>Portada · elegí una imagen o ingresá su URL HTTPS<input name="imagen" maxlength="2000" value="@Model.Imagen" required></label>
+        <div class="row covers">
+            @foreach(var foto in new[]{"rusa","color","gel","french"}){
+                <button type="button" data-cover="/@(foto).webp"><img src="/@(foto).webp" alt="Usar portada @foto" width="112" height="80"></button>
+            }
+        </div>
+    </div>
+    <h2>Clases</h2>
+    @if(bloqueado){
+        <p class="muted">Este curso ya tiene inscripciones o compras. Para conservar el avance y los certificados, el temario no se modifica. Podés actualizar su ficha o crear otra edición.</p>
+        @foreach(var l in Model.Lecciones){<p>@l.Orden. @l.Titulo</p>}
+    }
+    else
+    {
+        <p class="muted">Cada clase admite texto, un enlace directo HTTPS a un MP4, un PDF o una combinación. Usá contenido alojado en un servicio de confianza. Verificá la duración del video: determina el avance necesario.</p>
+        <div id="topics" class="stack">
+            @foreach(var l in Model.Lecciones){<partial name="_Tema" model="l" />}
+        </div>
+        <template id="template"><partial name="_Tema" model="new Leccion()" /></template>
+        <button class="btn outline" type="button" id="add">Agregar clase</button>
+    }
+    <label class="row"><input type="checkbox" name="publicado" checked="@Model.Publicado">Publicar en la tienda y abrir inscripciones</label>
+    <small class="muted">Si desmarcás la opción, queda como borrador. Quienes ya estén inscriptas mantienen el acceso.</small>
+    <p class="error" role="alert"></p>
+    <button class="btn" type="submit">Guardar curso</button>
+</form>
+@section Scripts { <script src="/admin.js" asp-append-version="true"></script> }

@@ -1,0 +1,23 @@
+@model bool
+@{ ViewData["Title"] = "Administración"; }
+<div class="wrap section stack" style="max-width:540px">
+    <div class="eyebrow">Administración</div>
+    @if(Model)
+    {
+        <h2>Activá tu panel</h2>
+        <p>Este paso es solo para la titular de la academia. Vas a habilitar la administración para <strong>@User.Identity?.Name</strong>.</p>
+        <form class="panel stack" id="activate">
+            <label>Clave de activación<input type="password" name="clave" minlength="16" maxlength="256" autocomplete="off" required></label>
+            <small class="muted">Usá la clave ADMIN_PASSWORD configurada en el servidor. Solo se acepta una vez.</small>
+            <p class="error" role="alert"></p>
+            <button class="btn">Activar administración</button>
+        </form>
+    }
+    else
+    {
+        <h2>Acceso restringido</h2>
+        <p>Esta cuenta no tiene permisos para administrar la academia.</p>
+    }
+    <a href="/mis-cursos" class="btn outline">Ir a mis cursos</a>
+</div>
+@section Scripts { <script src="/admin.js" asp-append-version="true"></script> }
