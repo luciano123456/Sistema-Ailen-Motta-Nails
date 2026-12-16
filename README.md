@@ -1,10 +1,10 @@
 # Sistema Ailen Motta Nails
 
-Academia online en ASP.NET Core MVC y EF Core 11. La tienda, las vistas Razor del aula y la administración se sirven desde la misma aplicación. No requiere Node, APIs de terceros ni cuentas de pago para estudiar el curso introductorio.
+Academia online en ASP.NET Core MVC y EF Core 9, la misma generación que Punto Impulso. La tienda, las vistas Razor del aula y la administración se sirven desde la misma aplicación. No requiere Node, APIs de terceros ni cuentas de pago para estudiar el curso introductorio.
 
 ## Inicio rápido
 
-Con el SDK .NET 11 (probado con 11.0.101), abrí `AilenMottaNails.sln` y seleccioná `AilenMottaNails.Application` como proyecto de inicio, o ejecutá:
+Con el SDK .NET 9 (el que ya usa Visual Studio con Punto Impulso), abrí `Sistema Ailen Motta Nails.sln` y seleccioná `AilenMottaNails.Application` como proyecto de inicio, o ejecutá:
 
 ```sh
 dotnet restore
@@ -25,7 +25,7 @@ Abrí `http://127.0.0.1:46271`. El perfil Development usa SQLite local en `Ailen
 ## Producción
 
 - Prepará una base vacía en SQL Server y ejecutá `AilenMottaNails.DataBaseScripts/001_CrearBase.sql` una sola vez con SSMS o sqlcmd. Después ejecutá `002_CrearAdministrador.sql` para las columnas de correo y, si pegás el hash, el usuario administrador. No ejecutes el script inicial sobre una base existente. Usá una cuenta de aplicación con permisos de lectura y escritura de los datos y conexión cifrada.
-- Publicá con `dotnet publish AilenMottaNails.Application -c Release -o ./artifacts/web` y desplegá **solo la salida** en un servicio compatible con ASP.NET Core 11, por ejemplo IIS con el Hosting Bundle correspondiente. No sirvas el repositorio como archivos estáticos. Usá HTTPS, `ASPNETCORE_ENVIRONMENT=Production`, `ConnectionStrings__Academia` y `ADMIN_PASSWORD` en el gestor de secretos. El servidor rechaza Production sin SQL Server. Arrancá una instancia para inicializar los datos, luego activá la cuenta administrativa. No copies la base de desarrollo.
+- Publicá con `dotnet publish AilenMottaNails.Application -c Release -o ./artifacts/web` y desplegá **solo la salida** en un servicio compatible con ASP.NET Core 9, por ejemplo IIS con el Hosting Bundle correspondiente. No sirvas el repositorio como archivos estáticos. Usá HTTPS, `ASPNETCORE_ENVIRONMENT=Production`, `ConnectionStrings__Academia` y `ADMIN_PASSWORD` en el gestor de secretos. El servidor rechaza Production sin SQL Server. Arrancá una instancia para inicializar los datos, luego activá la cuenta administrativa. No copies la base de desarrollo.
 - Configurá el dominio HTTPS en el panel administrativo y seguí [Mercado Pago Argentina: Checkout Pro, webhooks y pruebas](docs/mercado-pago.md). Usá `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` del mismo ambiente **en el host .NET**. Verificá la compra de prueba, la notificación y la devolución antes de abrir ventas. No hay cobros si falta la configuración.
 - Hacé copias de seguridad cifradas y probá su restauración. Protegé los datos personales y la llave de firma JWT almacenada en `Ajustes`. Si usás varias instancias, compartí las claves de ASP.NET Data Protection, terminá HTTPS de forma confiable y configurá límites de uso en el proxy. Personalizá términos, contacto comercial, privacidad y política de devolución antes de lanzar el sitio.
 
