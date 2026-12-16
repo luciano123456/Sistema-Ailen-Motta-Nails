@@ -26,7 +26,7 @@ public class AdminController(AcademiaDb db, IConfiguration config) : Controller
     [HttpGet("/administracion")]
     public async Task<IActionResult> Index()
     {
-        if (!User.IsInRole("Admin")) return View("Activar", !(await db.Ajustes.Select(a => a.Activado).SingleAsync()));
+        if (!User.IsInRole("Administrador") && !User.IsInRole("Admin")) return View("Activar", !(await db.Ajustes.Select(a => a.Activado).SingleAsync()));
         var ajustes = await db.Ajustes.AsNoTracking().SingleAsync();
         return View(new Panel(
             await db.Cursos.AsNoTracking().OrderByDescending(c => c.Id).ToListAsync(),
@@ -41,7 +41,7 @@ public class AdminController(AcademiaDb db, IConfiguration config) : Controller
         await db.Inscripciones.AnyAsync(i => i.CursoId == cursoId) ||
         await db.Pagos.AnyAsync(p => p.CursoId == cursoId && p.Estado != "error_preferencia");
 
-    [Authorize(Roles = "Admin"), HttpGet("/administracion/curso/{id:int}")]
+    [Authorize(Roles = "Administrador,Admin"), HttpGet("/administracion/curso/{id:int}")]
     public async Task<IActionResult> Editar(int id)
     {
         ViewBag.Bloqueado = id != 0 && await Bloqueado(id);
@@ -55,7 +55,7 @@ public class AdminController(AcademiaDb db, IConfiguration config) : Controller
 
     static bool Recurso(string? url, string local) => string.IsNullOrWhiteSpace(url) || url == local || Https(url);
 
-    [Authorize(Roles = "Admin"), HttpPost("/api/admin/curso"), RequestSizeLimit(3500000)]
+    [Authorize(Roles = "Administrador,Admin"), HttpPost("/api/admin/curso"), RequestSizeLimit(3500000)]
     public async Task<IActionResult> Guardar([FromBody] Edicion datos)
     {
         if (!ModelState.IsValid || datos == null || datos.Nivel is not ("Inicial" or "Intermedio" or "Avanzado") ||
@@ -103,7 +103,7 @@ public class AdminController(AcademiaDb db, IConfiguration config) : Controller
         return Ok(new { curso.Id });
     }
 
-    [Authorize(Roles = "Admin"), HttpPost("/api/admin/ajustes"), RequestSizeLimit(600000)]
+    [Authorize(Roles = "Administrador,Admin"), HttpPost("/api/admin/ajustes"), RequestSizeLimit(600000)]
     public async Task<IActionResult> Ajustar([FromBody] Configuracion datos)
     {
         var url = datos?.Url?.Trim().TrimEnd('/') ?? "";

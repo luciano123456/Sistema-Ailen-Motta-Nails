@@ -1,7 +1,7 @@
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @{
     var signed = User.Identity?.IsAuthenticated == true;
-    var admin = User.IsInRole("Admin");
+    var admin = User.IsInRole("Administrador") || User.IsInRole("Admin");
 }
 <!DOCTYPE html>
 <html lang="es-AR">
@@ -61,13 +61,15 @@
         <div class="eyebrow">Ailen Motta Nails</div>
         <h2 id="authTitle">Ingresar</h2>
         <form class="stack">
-            <label>Nombre y apellido<input name="nombre" placeholder="Como figurará en tu certificado" minlength="3" maxlength="100" autocomplete="name" required></label>
-            <label>Correo electrónico<input name="email" type="email" placeholder="tu@email.com" maxlength="254" autocomplete="email" required></label>
-            <label>Contraseña<input name="clave" type="password" placeholder="Mínimo 10 caracteres" minlength="10" maxlength="160" required></label>
+            <label data-field="nombre">Nombre y apellido<input name="nombre" placeholder="Como figurará en tu certificado" minlength="3" maxlength="100" autocomplete="name" required></label>
+            <label data-field="email">Correo electrónico<input name="email" type="email" placeholder="tu@email.com" maxlength="254" autocomplete="email" required></label>
+            <label data-field="clave">Contraseña<input name="clave" type="password" placeholder="Mínimo 10 caracteres" minlength="10" maxlength="160" required></label>
+            <label data-field="codigo" hidden>Código del correo<input name="codigo" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" placeholder="6 dígitos"></label>
             <p class="error" role="alert"></p>
             <button class="btn" type="submit">Ingresar</button>
         </form>
-        <p class="switch"><span>¿No tenés cuenta?</span> <button data-auth="registro">Registrate</button></p>
+        <p class="switch"><span>¿No tenés cuenta?</span> <button type="button" data-auth="registro">Registrate</button></p>
+        <p class="switch"><button type="button" class="muted" data-auth="olvide">Olvidé mi contraseña</button> <button type="button" class="muted" data-auth="reenviar" hidden>Reenviar código</button></p>
         <small class="muted">Usamos tus datos para darte acceso, registrar tu progreso y emitir tu certificado.</small>
     </dialog>
 }

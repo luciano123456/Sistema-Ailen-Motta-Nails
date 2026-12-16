@@ -13,7 +13,7 @@ namespace AilenMottaNails.Application.Controllers;
 [Authorize]
 [ValidarEntradaPago(Order = -3000)]
 [Route("api/pagos")]
-public sealed class PagosController(AcademiaDb db, IHttpClientFactory clientes, IConfiguration config) : ControllerBase
+public sealed class PagosController(AcademiaDb db, IHttpClientFactory clientes, IConfiguration config, IAvisos avisos) : ControllerBase
 {
     public sealed record Compra(int CursoId);
     public sealed record Verificacion(string? PagoId);
@@ -84,7 +84,7 @@ public sealed class PagosController(AcademiaDb db, IHttpClientFactory clientes, 
         cliente.Timeout = TimeSpan.FromSeconds(12);
         try
         {
-            return await operacion(new MercadoPago(db, cliente, token));
+            return await operacion(new MercadoPago(db, cliente, token, avisos));
         }
         catch (Exception e) when (e is HttpRequestException or JsonException
             || e is OperationCanceledException && !ct.IsCancellationRequested)

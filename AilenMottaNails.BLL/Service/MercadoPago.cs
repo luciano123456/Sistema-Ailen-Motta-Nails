@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AilenMottaNails.BLL.Service;
 
-public sealed class MercadoPago(AcademiaDb db, HttpClient http, string token)
+public sealed class MercadoPago(AcademiaDb db, HttpClient http, string token, IAvisos? avisos = null)
 {
     private const string Api = "https://api.mercadopago.com";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -150,7 +150,8 @@ public sealed class MercadoPago(AcademiaDb db, HttpClient http, string token)
         pago.PagoId = id;
         pago.FechaProveedor = fecha;
         pago.Actualizado = DateTime.UtcNow;
-        if (pago.Estado != estado)
+        var cambio = pago.Estado != estado;
+        if (cambio)
         {
             if (estado == "approved" || pago.Estado == "approved")
                 await ActualizarInscripcionAsync(pago, estado == "approved", ct);
@@ -159,6 +160,8 @@ public sealed class MercadoPago(AcademiaDb db, HttpClient http, string token)
         }
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        if (cambio && avisos != null)
+            await avisos.CompraAsync(pago.UsuarioId, pago.CursoId, estado, pago.Importe, ct);
         return pago.Estado;
     }
 

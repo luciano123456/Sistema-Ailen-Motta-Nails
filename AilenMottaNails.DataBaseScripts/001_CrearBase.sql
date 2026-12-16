@@ -42,6 +42,10 @@ CREATE TABLE [Usuarios] (
     [Email] nvarchar(254) NOT NULL,
     [ClaveHash] nvarchar(max) NOT NULL,
     [Rol] nvarchar(20) NOT NULL,
+    [Confirmado] bit NOT NULL,
+    [Codigo] nvarchar(120) NULL,
+    [CodigoVence] datetime2 NULL,
+    [CodigoUso] nvarchar(20) NULL,
     [Sesion] uniqueidentifier NOT NULL,
     [Alta] datetime2 NOT NULL,
     CONSTRAINT [PK_Usuarios] PRIMARY KEY ([Id])

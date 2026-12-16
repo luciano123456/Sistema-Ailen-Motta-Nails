@@ -10,8 +10,14 @@ public class Usuario
     [MaxLength(254)] public string Email { get; set; } = "";
     [JsonIgnore] public string ClaveHash { get; set; } = "";
     [MaxLength(20)] public string Rol { get; set; } = "Alumna";
+    public bool Confirmado { get; set; } = true;
+    [JsonIgnore, MaxLength(120)] public string? Codigo { get; set; }
+    [JsonIgnore] public DateTime? CodigoVence { get; set; }
+    [JsonIgnore, MaxLength(20)] public string? CodigoUso { get; set; }
     [JsonIgnore] public Guid Sesion { get; set; } = Guid.NewGuid();
     public DateTime Alta { get; set; } = DateTime.UtcNow;
+
+    public static bool EsAdministrador(string? rol) => rol is "Administrador" or "Admin";
 }
 
 public class Curso

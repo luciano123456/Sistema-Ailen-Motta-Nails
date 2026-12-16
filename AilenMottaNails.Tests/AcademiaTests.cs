@@ -96,6 +96,15 @@ public class AcademiaTests : IDisposable
     }
 
     [Fact]
+    public async Task Recuperacion_no_revela_si_el_correo_existe()
+    {
+        await Token();
+        var respuesta = await client.PostAsJsonAsync("/api/cuenta/olvide", new { email = "nadie@example.org" });
+        respuesta.EnsureSuccessStatusCode();
+        Assert.Contains("Si hay una cuenta", await respuesta.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Rechaza_escrituras_sin_antifalsificacion_o_desde_otro_sitio()
     {
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/cuenta/registro",new { })).StatusCode);

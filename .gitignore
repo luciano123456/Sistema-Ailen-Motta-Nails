@@ -491,4 +491,6 @@ $RECYCLE.BIN/
 *.db.*
 .env*
 appsettings.Local.json
+appsettings.local.json
+appsettings.*.local.json
 App_Data/

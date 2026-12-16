@@ -45,7 +45,7 @@ public sealed class PagosTests : IDisposable
         {
             User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, usuario)], "jwt"))
         };
-        return new PagosController(db, proveedor, config) { ControllerContext = new() { HttpContext = contexto } };
+        return new PagosController(db, proveedor, config, new AvisosNulos()) { ControllerContext = new() { HttpContext = contexto } };
     }
 
     private sealed class Proveedor : HttpMessageHandler, IHttpClientFactory
@@ -274,6 +274,12 @@ public sealed class PagosTests : IDisposable
         await Api().Verificar(new("903"), default);
         Assert.False(db.Inscripciones.Single().Activa);
         Assert.Equal(3, db.Pagos.Count());
+    }
+
+    private sealed class AvisosNulos : IAvisos
+    {
+        public Task CompraAsync(int usuarioId, int cursoId, string estado, int importe, CancellationToken ct = default) =>
+            Task.CompletedTask;
     }
 
     public void Dispose()

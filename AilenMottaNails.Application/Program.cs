@@ -10,6 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration
+    .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.local.json", optional: true, reloadOnChange: true);
 var services = builder.Services;
 services.AddDbContext<AcademiaDb>((sp, options) =>
 {
@@ -29,6 +32,9 @@ services.AddAntiforgery(options =>
 services.AddResponseCompression(o => o.EnableForHttps = true);
 services.AddHttpClient();
 services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+services.Configure<CorreoOpciones>(builder.Configuration.GetSection(CorreoOpciones.Seccion));
+services.AddScoped<ICorreoSalida, CorreoSalida>();
+services.AddScoped<IAvisos, Avisos>();
 services.Configure<PasswordHasherOptions>(options => options.IterationCount = 220000);
 services.AddRateLimiter(options =>
 {
@@ -84,9 +90,15 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AcademiaDb>();
     if (db.Database.IsSqlite()) await db.Database.EnsureCreatedAsync();
+    await AdministradorInicial.Columnas(db);
     await Catalogo.Inicializar(db);
+    await AdministradorInicial.Asegurar(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>(),
+        scope.ServiceProvider.GetRequiredService<IConfiguration>());
     validation.IssuerSigningKey = new SymmetricSecurityKey(await db.Ajustes.Select(a => a.Llave).SingleAsync());
 }
+var correoListo = app.Configuration.GetSection(CorreoOpciones.Seccion).Get<CorreoOpciones>() ?? new CorreoOpciones();
+if (!correoListo.Listo)
+    app.Logger.LogWarning("El correo no está listo. Copiá Correo:Usuario y Correo:Clave de Punto Impulso a appsettings.local.json.");
 
 app.UseExceptionHandler(handler => handler.Run(async ctx =>
 {
