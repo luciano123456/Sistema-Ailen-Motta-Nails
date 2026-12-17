@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Threading.RateLimiting;
+using AilenMottaNails.Application.Configuration;
 using AilenMottaNails.BLL.Service;
 using AilenMottaNails.DAL;
 using AilenMottaNails.Models;
@@ -23,7 +24,12 @@ services.AddDbContext<AcademiaDb>((sp, options) =>
         options.UseSqlite(config.GetConnectionString("Local") ?? "Data Source=academia.db");
     else throw new InvalidOperationException("Configurá ConnectionStrings__Academia para SQL Server.");
 });
-services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+services.AddScoped<SitioLectura>();
+services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add<CargarSitio>();
+});
 services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
@@ -91,7 +97,9 @@ await using (var scope = app.Services.CreateAsyncScope())
     var db = scope.ServiceProvider.GetRequiredService<AcademiaDb>();
     if (db.Database.IsSqlite()) await db.Database.EnsureCreatedAsync();
     await AdministradorInicial.Columnas(db);
+    await AdministradorInicial.TablasSitio(db);
     await Catalogo.Inicializar(db);
+    await SitioPublico.Asegurar(db);
     await AdministradorInicial.Asegurar(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>(),
         scope.ServiceProvider.GetRequiredService<IConfiguration>());
     validation.IssuerSigningKey = new SymmetricSecurityKey(await db.Ajustes.Select(a => a.Llave).SingleAsync());
@@ -112,7 +120,7 @@ app.Use(async (ctx, next) =>
 {
     ctx.Response.Headers.XContentTypeOptions = "nosniff";
     ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
-    ctx.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' https:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
+    ctx.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
     var site = ctx.Request.Headers["Sec-Fetch-Site"].ToString();
     if (ctx.Request.Method is not ("GET" or "HEAD" or "OPTIONS") && site is not ("" or "same-origin" or "none"))
     {

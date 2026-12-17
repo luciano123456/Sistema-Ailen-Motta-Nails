@@ -1,0 +1,225 @@
+@model EditorSitio
+@{
+    ViewData["Title"] = "Pantalla del sitio";
+    var s = Model.Sitio;
+    var cuando = Model.Actualizado.AddHours(-3).ToString("dd/MM/yy HH:mm") + " ART";
+    var bloques = new[] { (s.OrdenCursos, "cursos", "Cursos"), (s.OrdenSobre, "sobre", "Sobre mí"), (s.OrdenFaq, "faq", "Preguntas") }
+        .OrderBy(x => x.Item1).ToArray();
+    var paneles = new[] { ("portada","Portada"), ("ventajas","Ventajas"), ("cursos","Cursos"), ("sobre","Sobre mí"), ("faq","Preguntas"), ("marca","Barra"), ("pie","Pie"), ("ficha","Ficha y aula") };
+}
+@section Styles { <link rel="stylesheet" href="/admin.css" asp-append-version="true"> }
+<div class="sitio-editor">
+    <div class="editor-bar">
+        <a class="row muted" href="/administracion"><svg class="icon"><use href="/icons.svg#arrow-left"/></svg>Panel</a>
+        <div>
+            <strong>Pantalla del sitio</strong>
+            <small class="muted">Último guardado @cuando</small>
+        </div>
+        <div class="devices" role="group" aria-label="Ancho de la vista">
+            <button type="button" data-device="escritorio" class="is-on" aria-pressed="true">Escritorio</button>
+            <button type="button" data-device="tablet" aria-pressed="false">Tablet</button>
+            <button type="button" data-device="celular" aria-pressed="false">Celular</button>
+        </div>
+        <a class="row" href="/" target="_blank" rel="noopener">Abrir el sitio <svg class="icon"><use href="/icons.svg#external-link"/></svg></a>
+        <button class="btn" type="button" id="guardar-arriba">Guardar cambios</button>
+    </div>
+    <p class="editor-ayuda muted">Así ve la academia quien entra sin iniciar sesión. Elegí una sección, editá el texto y guardá. Para la cursiva, encerrá la palabra entre *asteriscos*. En el título de la portada, un salto de línea baja la segunda frase.</p>
+    <p class="error" id="sitio-error" role="alert"></p>
+    <div class="editor-cuerpo">
+        <div class="visor" data-device="escritorio">
+            <iframe id="vista" title="Vista de la página pública" src="/?editor=1"></iframe>
+        </div>
+        <aside class="inspector" aria-label="Edición de la página">
+            <div class="inspector-nav" role="tablist">
+                @foreach (var (id, texto) in paneles)
+                {
+                    <button type="button" data-panel="@id" aria-selected="@(id == "portada" ? "true" : "false")">@texto</button>
+                }
+            </div>
+            <div id="orden" class="orden">
+                <span>Orden en la página</span>
+                @foreach (var (_, id, texto) in bloques)
+                {
+                    <div class="row" data-bloque="@id"><strong>@texto</strong><button type="button" data-subir>Subir</button><button type="button" data-bajar>Bajar</button></div>
+                }
+            </div>
+            <form id="sitio" autocomplete="off" class="stack">
+                <section data-panel="portada" class="stack">
+                    <label class="row"><input type="checkbox" name="portadaVisible" checked="@s.PortadaVisible"> Mostrar la portada</label>
+                    <label>Antetítulo<input name="portadaAntetitulo" maxlength="80" required value="@s.PortadaAntetitulo"></label>
+                    <label>Título<textarea name="portadaTitulo" maxlength="180" required rows="3">@s.PortadaTitulo</textarea></label>
+                    <label>Texto<textarea name="portadaTexto" maxlength="500" required rows="3">@s.PortadaTexto</textarea></label>
+                    <div class="fields">
+                        <label>Botón principal<input name="portadaBoton" maxlength="60" required value="@s.PortadaBoton"></label>
+                        <label>Botón del video<input name="portadaSecundario" maxlength="60" required value="@s.PortadaSecundario"></label>
+                    </div>
+                    <label>Foto<input name="portadaImagen" maxlength="2000" required value="@s.PortadaImagen"></label>
+                    <div class="row covers">
+                        @foreach (var foto in new[] { "manicura", "french", "rusa", "color", "gel" })
+                        { <button type="button" data-foto="/@(foto).webp" data-destino="portadaImagen"><img src="/@(foto).webp" alt="Usar @foto" width="96" height="68"></button> }
+                    </div>
+                    <label>Descripción de la foto<input name="portadaAlt" maxlength="180" required value="@s.PortadaAlt"></label>
+                    <div class="fields">
+                        <label>Sello circular<input name="sello" maxlength="80" required value="@s.Sello"></label>
+                        <label>Iniciales<input name="selloCentro" maxlength="8" required value="@s.SelloCentro"></label>
+                    </div>
+                    <label>Video de la presentación<input name="video" maxlength="2000" required value="@s.Video"></label>
+                    <label>Descripción del video<input name="videoEtiqueta" maxlength="160" required value="@s.VideoEtiqueta"></label>
+                    <small class="muted">Dejá /intro.mp4 o pegá un enlace HTTPS. No se acepta HTML.</small>
+                </section>
+                <section data-panel="ventajas" class="stack" hidden>
+                    <label class="row"><input type="checkbox" name="ventajasVisible" checked="@s.VentajasVisible"> Mostrar la franja</label>
+                    <div id="ventajas-editor" class="stack">
+                        @foreach (var v in s.Ventajas)
+                        {
+                            <div class="bloque-item ventaja stack">
+                                <label>Ícono
+                                    <select name="icono">
+                                        @foreach (var icono in SitioPublico.Iconos)
+                                        { <option value="@icono.Id" selected="@(icono.Id == v.Icono)">@icono.Nombre</option> }
+                                    </select>
+                                </label>
+                                <label>Título<input name="titulo" maxlength="80" required value="@v.Titulo"></label>
+                                <label>Texto<input name="texto" maxlength="120" required value="@v.Texto"></label>
+                                <label class="row"><input type="checkbox" name="visible" checked="@v.Visible"> Visible</label>
+                                <div class="row"><button type="button" data-subir>Subir</button><button type="button" data-bajar>Bajar</button><button type="button" data-quitar>Quitar</button></div>
+                            </div>
+                        }
+                    </div>
+                    <button class="btn outline" type="button" id="agregar-ventaja">Agregar ventaja</button>
+                    <small class="muted">Si las quitás todas, al recargar vuelven las cuatro originales. Para ocultar la franja, desmarcá la opción de arriba.</small>
+                </section>
+                <section data-panel="cursos" class="stack" hidden>
+                    <label class="row"><input type="checkbox" name="cursosVisible" checked="@s.CursosVisible"> Mostrar el listado</label>
+                    <label>Título<textarea name="cursosTitulo" maxlength="120" required rows="2">@s.CursosTitulo</textarea></label>
+                    <label>Texto si no hay cursos<input name="cursosVacio" maxlength="200" required value="@s.CursosVacio"></label>
+                    <div class="fields">
+                        <label>Filtro de todos<input name="filtroTodos" maxlength="40" required value="@s.FiltroTodos"></label>
+                        <label>Filtro gratis<input name="filtroGratis" maxlength="40" required value="@s.FiltroGratis"></label>
+                    </div>
+                    <div class="fields">
+                        <label>Enlace de la tarjeta<input name="verCurso" maxlength="40" required value="@s.VerCurso"></label>
+                        <label>Si ya está inscripta<input name="irAlAula" maxlength="40" required value="@s.IrAlAula"></label>
+                        <label>Aviso de muestra<input name="proximamente" maxlength="40" required value="@s.Proximamente"></label>
+                    </div>
+                    <p class="muted">Los precios, las fotos y las clases de cada curso se editan en su ficha. Los niveles Inicial, Intermedio y Avanzado filtran las tarjetas y quedan atados al curso.</p>
+                    @foreach (var curso in Model.Cursos)
+                    {
+                        <a class="panel row admin-course" href="/administracion/curso/@curso.Id">
+                            <img src="@curso.Imagen" alt="" width="96" height="72">
+                            <div><strong>@curso.Titulo</strong><div class="muted">@(curso.Publicado ? curso.Muestra ? "Muestra" : "Publicado" : "Borrador") · @Catalogo.Precio(curso.Precio)</div></div>
+                            <svg class="icon"><use href="/icons.svg#pencil"/></svg>
+                        </a>
+                    }
+                    <a class="btn outline" href="/administracion/curso/0">Nuevo curso</a>
+                </section>
+                <section data-panel="sobre" class="stack" hidden>
+                    <label class="row"><input type="checkbox" name="sobreVisible" checked="@s.SobreVisible"> Mostrar Sobre mí</label>
+                    <label>Antetítulo<input name="sobreAntetitulo" maxlength="80" required value="@s.SobreAntetitulo"></label>
+                    <label>Título<input name="sobreTitulo" maxlength="120" required value="@s.SobreTitulo"></label>
+                    <label>Primer párrafo<textarea name="sobreUno" maxlength="800" required rows="4">@s.SobreUno</textarea></label>
+                    <label>Segundo párrafo<textarea name="sobreDos" maxlength="800" required rows="4">@s.SobreDos</textarea></label>
+                    <label>Firma<input name="sobreFirma" maxlength="80" required value="@s.SobreFirma"></label>
+                    <label>Foto<input name="sobreImagen" maxlength="2000" required value="@s.SobreImagen"></label>
+                    <div class="row covers">
+                        @foreach (var foto in new[] { "french", "manicura", "rusa", "color", "gel" })
+                        { <button type="button" data-foto="/@(foto).webp" data-destino="sobreImagen"><img src="/@(foto).webp" alt="Usar @foto" width="96" height="68"></button> }
+                    </div>
+                    <label>Descripción de la foto<input name="sobreAlt" maxlength="180" required value="@s.SobreAlt"></label>
+                </section>
+                <section data-panel="faq" class="stack" hidden>
+                    <label class="row"><input type="checkbox" name="faqVisible" checked="@s.FaqVisible"> Mostrar las preguntas</label>
+                    <label>Título<textarea name="faqTitulo" maxlength="120" required rows="2">@s.FaqTitulo</textarea></label>
+                    <div id="preguntas-editor" class="stack">
+                        @foreach (var p in s.Preguntas)
+                        {
+                            <div class="bloque-item pregunta stack">
+                                <label>Pregunta<input name="pregunta" maxlength="220" required value="@p.Pregunta"></label>
+                                <label>Respuesta<textarea name="respuesta" maxlength="1500" required rows="3">@p.Respuesta</textarea></label>
+                                <label class="row"><input type="checkbox" name="visible" checked="@p.Visible"> Visible</label>
+                                <div class="row"><button type="button" data-subir>Subir</button><button type="button" data-bajar>Bajar</button><button type="button" data-quitar>Quitar</button></div>
+                            </div>
+                        }
+                    </div>
+                    <button class="btn outline" type="button" id="agregar-pregunta">Agregar pregunta</button>
+                    <small class="muted">Si las quitás todas, al recargar vuelven las originales. Para ocultar el bloque, desmarcá la opción de arriba.</small>
+                </section>
+                <section data-panel="marca" class="stack" hidden>
+                    <div class="fields">
+                        <label>Marca<input name="marca" maxlength="80" required value="@s.Marca"></label>
+                        <label>Detalle<input name="marcaDetalle" maxlength="20" required value="@s.MarcaDetalle"></label>
+                        <label>Nombre del sitio<input name="nombre" maxlength="80" required value="@s.Nombre"></label>
+                    </div>
+                    <div class="fields">
+                        <label>Inicio<input name="navInicio" maxlength="40" required value="@s.NavInicio"></label>
+                        <label>Cursos<input name="navCursos" maxlength="40" required value="@s.NavCursos"></label>
+                        <label>Sobre mí<input name="navSobre" maxlength="40" required value="@s.NavSobre"></label>
+                        <label>Preguntas<input name="navPreguntas" maxlength="48" required value="@s.NavPreguntas"></label>
+                        <label>Ingresar<input name="navIngresar" maxlength="40" required value="@s.NavIngresar"></label>
+                        <label>Crear cuenta<input name="navCuenta" maxlength="40" required value="@s.NavCuenta"></label>
+                        <label>Mis cursos<input name="navAula" maxlength="40" required value="@s.NavAula"></label>
+                        <label>Panel<input name="navPanel" maxlength="40" required value="@s.NavPanel"></label>
+                        <label>Cerrar sesión<input name="navSalir" maxlength="40" required value="@s.NavSalir"></label>
+                    </div>
+                    <small class="muted">Los enlaces del menú no cambian: solo el texto. El ingreso, la contraseña y los códigos siguen en la cuenta.</small>
+                </section>
+                <section data-panel="pie" class="stack" hidden>
+                    <div class="fields">
+                        <label>Cursos<input name="pieCursos" maxlength="40" required value="@s.PieCursos"></label>
+                        <label>Mi aula<input name="pieAula" maxlength="40" required value="@s.PieAula"></label>
+                        <label>Administración<input name="pieAdmin" maxlength="40" required value="@s.PieAdmin"></label>
+                    </div>
+                    <label>Línea de contacto<input name="pieContacto" maxlength="200" value="@s.PieContacto" placeholder="Si la dejás vacía, no se muestra"></label>
+                    <label>Descripción para buscadores<textarea name="meta" maxlength="320" required rows="3">@s.Meta</textarea></label>
+                    <label>Aviso de la cuenta<textarea name="avisoDatos" maxlength="300" required rows="3">@s.AvisoDatos</textarea></label>
+                    <small class="muted">El año del copyright se actualiza solo. El nombre sale de la marca del sitio.</small>
+                </section>
+                <section data-panel="ficha" class="stack" hidden>
+                    <p class="muted">Estos textos aparecen en la ficha pública de un curso y en el aula vacía. El temario, el precio y la instructora del certificado se editan aparte.</p>
+                    <label>Volver<input name="volverCursos" maxlength="60" required value="@s.VolverCursos"></label>
+                    <label>Prefijo del nivel<input name="nivelPrefijo" maxlength="40" required value="@s.NivelPrefijo"></label>
+                    <label>Línea del certificado<input name="certificadoLinea" maxlength="120" required value="@s.CertificadoLinea"></label>
+                    <label>Continuar<input name="continuar" maxlength="60" required value="@s.Continuar"></label>
+                    <label>Aviso de muestra<textarea name="muestraAviso" maxlength="240" required rows="2">@s.MuestraAviso</textarea></label>
+                    <div class="fields">
+                        <label>Ver otros<input name="verOtros" maxlength="60" required value="@s.VerOtros"></label>
+                        <label>Curso gratis<input name="empezarGratis" maxlength="60" required value="@s.EmpezarGratis"></label>
+                        <label>Curso pago<input name="comprar" maxlength="80" required value="@s.Comprar"></label>
+                    </div>
+                    <label>Aviso para crear cuenta<input name="avisoCuenta" maxlength="200" required value="@s.AvisoCuenta"></label>
+                    <label>Título del programa<input name="programa" maxlength="80" required value="@s.Programa"></label>
+                    <label>Aula vacía, título<input name="aulaVacioTitulo" maxlength="120" required value="@s.AulaVacioTitulo"></label>
+                    <label>Aula vacía, texto<textarea name="aulaVacioTexto" maxlength="400" required rows="3">@s.AulaVacioTexto</textarea></label>
+                    <label>Aula vacía, botón<input name="aulaVacioBoton" maxlength="60" required value="@s.AulaVacioBoton"></label>
+                    <a class="btn outline" href="/administracion#ajustes">Instructora, firma y Mercado Pago</a>
+                </section>
+                <p class="error" role="alert"></p>
+                <button class="btn" type="submit" id="guardar">Guardar cambios</button>
+            </form>
+        </aside>
+    </div>
+</div>
+<template id="plantilla-ventaja">
+    <div class="bloque-item ventaja stack">
+        <label>Ícono
+            <select name="icono">
+                @foreach (var icono in SitioPublico.Iconos)
+                { <option value="@icono.Id" selected="@(icono.Id == "sparkles")">@icono.Nombre</option> }
+            </select>
+        </label>
+        <label>Título<input name="titulo" maxlength="80" required value="Nueva ventaja"></label>
+        <label>Texto<input name="texto" maxlength="120" required value="Contá el beneficio."></label>
+        <label class="row"><input type="checkbox" name="visible" checked> Visible</label>
+        <div class="row"><button type="button" data-subir>Subir</button><button type="button" data-bajar>Bajar</button><button type="button" data-quitar>Quitar</button></div>
+    </div>
+</template>
+<template id="plantilla-pregunta">
+    <div class="bloque-item pregunta stack">
+        <label>Pregunta<input name="pregunta" maxlength="220" required value="Nueva pregunta"></label>
+        <label>Respuesta<textarea name="respuesta" maxlength="1500" required rows="3">Escribí la respuesta.</textarea></label>
+        <label class="row"><input type="checkbox" name="visible" checked> Visible</label>
+        <div class="row"><button type="button" data-subir>Subir</button><button type="button" data-bajar>Bajar</button><button type="button" data-quitar>Quitar</button></div>
+    </div>
+</template>
+<script id="sitio-datos" type="application/json">@Json.Serialize(Model.Sitio)</script>
+@section Scripts { <script src="/sitio.js" asp-append-version="true"></script> }

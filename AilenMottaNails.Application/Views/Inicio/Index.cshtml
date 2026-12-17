@@ -1,86 +1,103 @@
-@model List<Ficha>
-@{ ViewData["Title"] = "Academia online de manicura rusa"; }
-<section class="hero" id="inicio">
-    <img class="hero-photo" src="/manicura.webp" alt="Manicura rusa con acabado rosa traslúcido y forma almendrada" width="1920" height="1080" fetchpriority="high">
+@model Portada
+@{
+    ViewData["Title"] = "Academia online de manicura rusa";
+    var s = Model.Sitio;
+    string Ver(bool visible) => visible ? "" : "hidden";
+    var orden = new[] { (s.OrdenCursos, "cursos"), (s.OrdenSobre, "sobre"), (s.OrdenFaq, "faq") }
+        .OrderBy(x => x.Item1).ThenBy(x => x.Item2).Select(x => x.Item2);
+    var portada = SitioPublico.Imagen(s.PortadaImagen) ? s.PortadaImagen : "/manicura.webp";
+    var sobre = SitioPublico.Imagen(s.SobreImagen) ? s.SobreImagen : "/french.webp";
+    var video = s.Video == "/intro.mp4" || SitioPublico.Https(s.Video) ? s.Video : "/intro.mp4";
+}
+<section class="hero" id="inicio" data-seccion="portada" @Ver(s.PortadaVisible)>
+    <img class="hero-photo" data-imagen="portada" src="@portada" alt="@s.PortadaAlt" width="1920" height="1080" fetchpriority="high">
     <div class="wrap">
-        <div class="eyebrow line">Academia online de uñas</div>
-        <h1>Dominá el arte de la<br><em>manicura rusa</em></h1>
-        <p>Aprendé paso a paso con Ailen Motta. Cursos online para perfeccionar tu técnica y crecer como profesional.</p>
+        <div class="eyebrow line" data-campo="portadaAntetitulo">@s.PortadaAntetitulo</div>
+        <h1 data-campo="portadaTitulo" data-rico>@Html.Raw(TextoSitio.Html(s.PortadaTitulo))</h1>
+        <p data-campo="portadaTexto">@s.PortadaTexto</p>
         <div class="hero-actions">
-            <a class="btn" href="#cursos">Explorar cursos <svg class="icon"><use href="/icons.svg#arrow-right"/></svg></a>
-            <button class="preview row" id="watch"><span><svg class="icon"><use href="/icons.svg#play"/></svg></span>Ver presentación</button>
+            <a class="btn" href="#cursos"><span data-campo="portadaBoton">@s.PortadaBoton</span> <svg class="icon"><use href="/icons.svg#arrow-right"/></svg></a>
+            <button class="preview row" id="watch"><span><svg class="icon"><use href="/icons.svg#play"/></svg></span><span data-campo="portadaSecundario">@s.PortadaSecundario</span></button>
         </div>
         <svg class="seal" viewBox="0 0 130 130" aria-hidden="true">
             <defs><path id="circle" d="M65,65 m-51,0 a51,51 0 1,1 102,0 a51,51 0 1,1 -102,0"/></defs>
-            <text><textPath href="#circle" textLength="319">AILEN MOTTA ✦ NAILS ACADEMY ✦ </textPath></text>
-            <text class="mono" x="59" y="81" text-anchor="middle">AM</text>
+            <text><textPath href="#circle" textLength="319" data-campo="sello">@s.Sello</textPath></text>
+            <text class="mono" x="59" y="81" text-anchor="middle" data-campo="selloCentro">@s.SelloCentro</text>
         </svg>
     </div>
 </section>
-<div class="perks">
-    <div class="wrap">
-        @foreach(var (icon,title,caption) in new[] {
-            ("monitor-play","100% online","Desde cualquier dispositivo"),
-            ("clock-3","A tu ritmo","Acceso las 24 horas"),
-            ("award","Certificado digital","Al finalizar cada curso"),
-            ("shield-check","Pago seguro","Con Mercado Pago") })
+<div class="perks" data-seccion="ventajas" @Ver(s.VentajasVisible)>
+    <div class="wrap" id="ventajas-lista">
+        @foreach (var v in s.Ventajas.Where(v => v.Visible))
         {
-            <div><svg class="icon"><use href="/icons.svg#@icon"/></svg><div><strong>@title</strong><small>@caption</small></div></div>
+            var icono = SitioPublico.Iconos.Any(i => i.Id == v.Icono) ? v.Icono : "sparkles";
+            <div><svg class="icon"><use href="/icons.svg#@icono"/></svg><div><strong>@v.Titulo</strong><small>@v.Texto</small></div></div>
         }
     </div>
 </div>
-<section class="wrap section catalog" id="cursos">
-    <div class="section-top">
-        <h2>Nuestros <em>cursos</em></h2>
-        <div class="filters" role="group" aria-label="Filtrar cursos">
-            @foreach (var filtro in new[] {"Todos","Inicial","Intermedio","Avanzado","Gratis"})
-            { <button data-filter="@filtro" aria-pressed="@(filtro == "Todos" ? "true" : "false")">@filtro</button> }
-        </div>
-    </div>
-    <div class="cards">
-    @foreach (var c in Model)
+<div id="bloques">
+@foreach (var bloque in orden)
+{
+    if (bloque == "cursos")
     {
-        <a class="course" href="/cursos/@c.Id" data-level="@c.Nivel" data-price="@c.Precio">
-            <div class="thumb">
-                <img src="@c.Imagen" alt="" width="564" height="420" loading="lazy">
-                <span class="chip">@c.Nivel</span>
+        <section class="wrap section catalog" id="cursos" data-seccion="cursos" @Ver(s.CursosVisible)>
+            <div class="section-top">
+                <h2 data-campo="cursosTitulo" data-rico>@Html.Raw(TextoSitio.Html(s.CursosTitulo))</h2>
+                <div class="filters" role="group" aria-label="Filtrar cursos">
+                    <button data-filter="Todos" data-campo="filtroTodos" aria-pressed="true">@s.FiltroTodos</button>
+                    @foreach (var filtro in new[] {"Inicial","Intermedio","Avanzado"})
+                    { <button data-filter="@filtro" aria-pressed="false">@filtro</button> }
+                    <button data-filter="Gratis" data-campo="filtroGratis" aria-pressed="false">@s.FiltroGratis</button>
+                </div>
             </div>
-            <div class="course-info">
-                <div class="row muted"><svg class="icon"><use href="/icons.svg#book-open"/></svg>@c.Clases @(c.Clases == 1 ? "clase" : "clases")
-                @if(c.Muestra){<span>· Próximamente</span>}</div>
-                <h3>@c.Titulo</h3>
-                <div class="between"><strong>@(c.Inscripta ? "Ir al aula" : Catalogo.Precio(c.Precio))</strong><span class="row">Ver curso <svg class="icon"><use href="/icons.svg#arrow-up-right"/></svg></span></div>
+            <div class="cards">
+            @foreach (var c in Model.Cursos)
+            {
+                <a class="course" href="/cursos/@c.Id" data-level="@c.Nivel" data-price="@c.Precio">
+                    <div class="thumb">
+                        <img src="@c.Imagen" alt="" width="564" height="420" loading="lazy">
+                        <span class="chip">@c.Nivel</span>
+                    </div>
+                    <div class="course-info">
+                        <div class="row muted"><svg class="icon"><use href="/icons.svg#book-open"/></svg>@c.Clases @(c.Clases == 1 ? "clase" : "clases")
+                        @if(c.Muestra){<span>· <span data-campo="proximamente">@s.Proximamente</span></span>}</div>
+                        <h3>@c.Titulo</h3>
+                        <div class="between"><strong>@(c.Inscripta ? s.IrAlAula : Catalogo.Precio(c.Precio))</strong><span class="row"><span data-campo="verCurso">@s.VerCurso</span> <svg class="icon"><use href="/icons.svg#arrow-up-right"/></svg></span></div>
+                    </div>
+                </a>
+            }
             </div>
-        </a>
+            <p id="empty" class="muted" role="status" data-campo="cursosVacio" @Ver(Model.Cursos.Count == 0)>@s.CursosVacio</p>
+        </section>
     }
-    </div>
-    <p id="empty" class="muted" role="status" hidden="@(Model.Count != 0)">Todavía no hay cursos en esta categoría.</p>
-</section>
-<section id="sobre-mi" class="about">
-    <div class="wrap split">
-        <img src="/french.webp" loading="lazy" width="564" height="420" alt="Detalle de una francesita con terminación fina">
-        <div class="stack">
-            <div class="eyebrow line">Sobre mí</div>
-            <h2>Soy <em>Ailen Motta</em></h2>
-            <p>Me especializo en manicura rusa. Cuando miro un set de uñas me fijo en las pequeñas cosas: la curva del color, el perfil y cómo se refleja la luz.</p>
-            <p>En mi academia te enseño a entrenar esa mirada. Empezá por una clase de introducción y volvé a cada detalle tantas veces como necesites.</p>
-            <span class="signature">Ailen Motta</span>
-        </div>
-    </div>
-</section>
-<section class="section wrap faq" id="preguntas">
-    <h2>Preguntas <em>frecuentes</em></h2>
-    @foreach (var (q, a) in new[] {
-        ("¿Qué es la manicura rusa?", "Es una técnica profesional en seco que usa torno y fresas para preparar la uña con precisión. Para trabajar sobre personas, complementá la teoría con práctica supervisada."),
-        ("¿Necesito experiencia previa?", "Para los cursos de nivel inicial no necesitás experiencia. Revisá el temario de cada curso para elegir el que mejor se adapte a vos."),
-        ("¿Cómo me inscribo y cómo pago?", "Creá tu cuenta y elegí un curso. Si es gratuito, ingresás al instante. En los cursos pagos habilitados, abonás en pesos argentinos por Mercado Pago. El acceso se activa cuando el pago queda aprobado."),
-        ("¿Dónde encuentro mis clases?", "Ingresá con tu correo desde el celular o la compu y abrí Mis cursos. Guardamos tu avance para que puedas retomar donde dejaste."),
-        ("¿Cómo obtengo el certificado?", "Completá todas las clases y los requisitos del aula. Al finalizar podés imprimir tu certificado de participación o guardarlo como PDF. No equivale a una matrícula profesional.") })
+    else if (bloque == "sobre")
     {
-        <details><summary>@q<svg class="icon"><use href="/icons.svg#plus"/></svg></summary><p>@a</p></details>
+        <section id="sobre-mi" class="about" data-seccion="sobre" @Ver(s.SobreVisible)>
+            <div class="wrap split">
+                <img data-imagen="sobre" src="@sobre" loading="lazy" width="564" height="420" alt="@s.SobreAlt">
+                <div class="stack">
+                    <div class="eyebrow line" data-campo="sobreAntetitulo">@s.SobreAntetitulo</div>
+                    <h2 data-campo="sobreTitulo" data-rico>@Html.Raw(TextoSitio.Html(s.SobreTitulo))</h2>
+                    <p data-campo="sobreUno">@s.SobreUno</p>
+                    <p data-campo="sobreDos">@s.SobreDos</p>
+                    <span class="signature" data-campo="sobreFirma">@s.SobreFirma</span>
+                </div>
+            </div>
+        </section>
     }
-</section>
+    else if (bloque == "faq")
+    {
+        <section class="section wrap faq" id="preguntas" data-seccion="faq" @Ver(s.FaqVisible)>
+            <h2 data-campo="faqTitulo" data-rico>@Html.Raw(TextoSitio.Html(s.FaqTitulo))</h2>
+            @foreach (var p in s.Preguntas.Where(p => p.Visible))
+            {
+                <details><summary>@p.Pregunta<svg class="icon"><use href="/icons.svg#plus"/></svg></summary><p>@p.Respuesta</p></details>
+            }
+        </section>
+    }
+}
+</div>
 <dialog id="intro" aria-label="Presentación de la academia">
     <button data-close class="close" aria-label="Cerrar"><svg class="icon"><use href="/icons.svg#x"/></svg></button>
-    <video controls playsinline preload="none" src="/intro.mp4" poster="/manicura.webp" aria-label="Introducción sin audio a la manicura rusa"></video>
+    <video controls playsinline preload="none" data-video src="@video" poster="@portada" aria-label="@s.VideoEtiqueta"></video>
 </dialog>

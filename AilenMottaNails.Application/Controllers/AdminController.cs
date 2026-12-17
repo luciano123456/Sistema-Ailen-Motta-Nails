@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using AilenMottaNails.BLL.Service;
 using AilenMottaNails.DAL;
 using AilenMottaNails.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +18,7 @@ public record Edicion(int Id, Guid Version, [Required, MaxLength(120)] string Ti
     [Required] string Nivel, [Range(0, 50000000)] int Precio, bool Publicado, List<Tema>? Lecciones);
 public record Configuracion([MaxLength(255)] string? Url, [Required, MaxLength(100)] string Instructor,
     [MaxLength(550000)] string? Firma, bool Quitar);
+public record EditorSitio(SitioDocumento Sitio, List<Curso> Cursos, DateTime Actualizado);
 
 [Authorize]
 public class AdminController(AcademiaDb db, IConfiguration config) : Controller
@@ -124,6 +126,32 @@ public class AdminController(AcademiaDb db, IConfiguration config) : Controller
             ajustes.Firma = datos.Firma;
         }
         db.Registros.Add(new Registro { UsuarioId = Uid, Evento = "Edición de configuración" });
+        await db.SaveChangesAsync();
+        return Ok(new { });
+    }
+
+    [Authorize(Roles = "Administrador,Admin"), HttpGet("/administracion/sitio")]
+    public async Task<IActionResult> Sitio()
+    {
+        await SitioPublico.Asegurar(db);
+        var sitio = await db.Sitios.AsNoTracking().Include(s => s.Ventajas).Include(s => s.Preguntas).SingleAsync();
+        return View(new EditorSitio(SitioPublico.Leer(sitio),
+            await db.Cursos.AsNoTracking().OrderByDescending(c => c.Id).ToListAsync(), sitio.Actualizado));
+    }
+
+    [Authorize(Roles = "Administrador,Admin"), HttpPost("/api/admin/sitio"), RequestSizeLimit(500000)]
+    public async Task<IActionResult> GuardarSitio([FromBody] SitioDocumento? datos)
+    {
+        if (datos == null) return BadRequest(new { error = "No llegaron los cambios." });
+        SitioPublico.Normalizar(datos);
+        ModelState.Clear();
+        if (!TryValidateModel(datos))
+            return BadRequest(new { error = "Revisá los textos: hay un campo vacío o demasiado largo." });
+        var error = SitioPublico.Validar(datos);
+        if (error != null) return BadRequest(new { error });
+        var sitio = await db.Sitios.Include(s => s.Ventajas).Include(s => s.Preguntas).SingleAsync();
+        SitioPublico.Aplicar(sitio, datos);
+        db.Registros.Add(new Registro { UsuarioId = Uid, Evento = "Edición del sitio", Detalle = sitio.PortadaTitulo });
         await db.SaveChangesAsync();
         return Ok(new { });
     }

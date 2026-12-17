@@ -1,7 +1,10 @@
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @{
-    var signed = User.Identity?.IsAuthenticated == true;
-    var admin = User.IsInRole("Administrador") || User.IsInRole("Admin");
+    var sitio = ViewData["Sitio"] as SitioDocumento ?? SitioPublico.Defecto();
+    var editor = string.Equals(Context.Request.Query["editor"], "1", StringComparison.Ordinal)
+        && (User.IsInRole("Administrador") || User.IsInRole("Admin"));
+    var signed = !editor && User.Identity?.IsAuthenticated == true;
+    var admin = !editor && (User.IsInRole("Administrador") || User.IsInRole("Admin"));
 }
 <!DOCTYPE html>
 <html lang="es-AR">
@@ -10,55 +13,57 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="csrf" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
     <meta name="theme-color" content="#fffaf8">
-    <meta name="description" content="Estudiá manicura rusa con Ailen Motta. Cursos online de uñas, técnica en seco, esmaltado y nivelación con certificado digital.">
-    <title>@ViewData["Title"] · Ailen Motta Nails</title>
+    @if (editor) { <meta name="robots" content="noindex"> }
+    <meta name="description" content="@sitio.Meta">
+    <title>@ViewData["Title"] · @sitio.Nombre</title>
     <link rel="icon" href="/marca.svg" type="image/svg+xml">
     <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/site.css" asp-append-version="true">
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body data-session="@(signed ? "yes" : "no")">
-<header class="masthead no-print">
+<body data-session="@(signed ? "yes" : "no")" data-editor="@(editor ? "1" : "0")">
+<header class="masthead no-print" data-seccion="marca">
     <div class="wrap bar">
-        <a href="/" class="brand" aria-label="Ailen Motta Nails, inicio">Ailen Motta<small>NAILS</small></a>
+        <a href="/" class="brand" aria-label="@sitio.Nombre, inicio"><span data-campo="marca">@sitio.Marca</span><small data-campo="marcaDetalle">@sitio.MarcaDetalle</small></a>
         <nav id="menu" aria-label="Principal">
-            <a href="/#inicio">Inicio</a><a href="/#cursos">Cursos</a><a href="/#sobre-mi">Sobre mí</a><a href="/#preguntas">Preguntas frecuentes</a>
+            <a href="/#inicio" data-campo="navInicio">@sitio.NavInicio</a><a href="/#cursos" data-campo="navCursos">@sitio.NavCursos</a><a href="/#sobre-mi" data-campo="navSobre">@sitio.NavSobre</a><a href="/#preguntas" data-campo="navPreguntas">@sitio.NavPreguntas</a>
             @if (signed)
             {
-                @if (admin) { <a href="/administracion">Panel</a> }
-                <button class="mobile" data-exit>Cerrar sesión</button>
+                @if (admin) { <a href="/administracion" data-campo="navPanel">@sitio.NavPanel</a> }
+                <button class="mobile" data-exit data-campo="navSalir">@sitio.NavSalir</button>
             }
-            else { <button class="mobile" data-auth="ingresar">Ingresar</button> }
+            else { <button class="mobile" data-auth="ingresar" data-campo="navIngresar">@sitio.NavIngresar</button> }
         </nav>
         <div class="actions">
             @if (signed)
             {
-                <a class="btn" href="/mis-cursos"><svg class="icon"><use href="/icons.svg#book-open"/></svg>Mis cursos</a>
-                <button class="desktop" title="Cerrar sesión" aria-label="Cerrar sesión" data-exit><svg class="icon"><use href="/icons.svg#log-out"/></svg></button>
+                <a class="btn" href="/mis-cursos"><svg class="icon"><use href="/icons.svg#book-open"/></svg><span data-campo="navAula">@sitio.NavAula</span></a>
+                <button class="desktop" title="@sitio.NavSalir" aria-label="@sitio.NavSalir" data-exit><svg class="icon"><use href="/icons.svg#log-out"/></svg></button>
             }
             else
             {
-                <button class="desktop row" data-auth="ingresar"><svg class="icon"><use href="/icons.svg#user-round"/></svg>Ingresar</button>
-                <button class="btn" data-auth="registro">Crear cuenta</button>
+                <button class="desktop row" data-auth="ingresar"><svg class="icon"><use href="/icons.svg#user-round"/></svg><span data-campo="navIngresar">@sitio.NavIngresar</span></button>
+                <button class="btn" data-auth="registro" data-campo="navCuenta">@sitio.NavCuenta</button>
             }
             <button aria-label="Menú" class="mobile" id="toggle" aria-expanded="false" aria-controls="menu"><svg class="icon"><use href="/icons.svg#menu"/></svg></button>
         </div>
     </div>
 </header>
 <main>@RenderBody()</main>
-<footer class="foot no-print">
+<footer class="foot no-print" data-seccion="pie">
     <div class="wrap">
-        <a href="/" class="brand">Ailen Motta<small>NAILS</small></a>
-        <a href="/#cursos">Cursos</a><a href="/mis-cursos">Mi aula</a><a href="/administracion">Administración</a>
-        <small>© @DateTime.UtcNow.Year Ailen Motta Nails</small>
+        <a href="/" class="brand"><span data-campo="marca">@sitio.Marca</span><small data-campo="marcaDetalle">@sitio.MarcaDetalle</small></a>
+        <a href="/#cursos" data-campo="pieCursos">@sitio.PieCursos</a><a href="/mis-cursos" data-campo="pieAula">@sitio.PieAula</a><a href="/administracion" data-campo="pieAdmin">@sitio.PieAdmin</a>
+        <span data-campo="pieContacto" @(string.IsNullOrWhiteSpace(sitio.PieContacto) ? "hidden" : null)>@sitio.PieContacto</span>
+        <small>© @DateTime.UtcNow.Year <span data-campo="nombre">@sitio.Nombre</span></small>
     </div>
 </footer>
 @if (!signed)
 {
     <dialog id="auth" aria-labelledby="authTitle">
         <button class="close" data-close aria-label="Cerrar"><svg class="icon"><use href="/icons.svg#x"/></svg></button>
-        <div class="eyebrow">Ailen Motta Nails</div>
+        <div class="eyebrow" data-campo="nombre">@sitio.Nombre</div>
         <h2 id="authTitle">Ingresar</h2>
         <form class="stack">
             <label data-field="nombre">Nombre y apellido<input name="nombre" placeholder="Como figurará en tu certificado" minlength="3" maxlength="100" autocomplete="name" required></label>
@@ -70,10 +75,11 @@
         </form>
         <p class="switch"><span>¿No tenés cuenta?</span> <button type="button" data-auth="registro">Registrate</button></p>
         <p class="switch"><button type="button" class="muted" data-auth="olvide">Olvidé mi contraseña</button> <button type="button" class="muted" data-auth="reenviar" hidden>Reenviar código</button></p>
-        <small class="muted">Usamos tus datos para darte acceso, registrar tu progreso y emitir tu certificado.</small>
+        <small class="muted" data-campo="avisoDatos">@sitio.AvisoDatos</small>
     </dialog>
 }
 <script src="/site.js" asp-append-version="true"></script>
+@if (editor) { <script src="/sitio-vivo.js" asp-append-version="true"></script> }
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

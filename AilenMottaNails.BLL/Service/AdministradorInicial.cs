@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AilenMottaNails.DAL;
 using AilenMottaNails.Models;
 using Microsoft.AspNetCore.Identity;
@@ -35,6 +36,62 @@ public static class AdministradorInicial
             IF COL_LENGTH(N'dbo.Usuarios', N'CodigoUso') IS NULL
                 ALTER TABLE dbo.Usuarios ADD CodigoUso nvarchar(20) NULL;
             """);
+    }
+
+    public static async Task TablasSitio(AcademiaDb db)
+    {
+        if (!db.Database.IsSqlite() && !db.Database.IsSqlServer()) return;
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync();
+        var sqlite = db.Database.IsSqlite();
+        var faltan = new List<string>();
+        foreach (var tabla in new[] { "Sitios", "VentajasSitio", "PreguntasSitio" })
+            if (!await Existe(conn, sqlite, tabla)) faltan.Add(tabla);
+        if (faltan.Count == 0) return;
+
+        foreach (var lote in Partir(db.Database.GenerateCreateScript()))
+        {
+            var tabla = TablaNueva(lote);
+            var indice = IndiceNuevo(lote);
+            if (tabla != null && faltan.Contains(tabla) || indice != null && faltan.Contains(indice))
+                await db.Database.ExecuteSqlRawAsync(lote);
+        }
+    }
+
+    static async Task<bool> Existe(System.Data.Common.DbConnection conn, bool sqlite, string tabla)
+    {
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = sqlite
+            ? "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = @nombre"
+            : "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = @nombre";
+        var p = cmd.CreateParameter();
+        p.ParameterName = "@nombre";
+        p.Value = tabla;
+        cmd.Parameters.Add(p);
+        return await cmd.ExecuteScalarAsync() != null;
+    }
+
+    static IEnumerable<string> Partir(string script)
+    {
+        var sinGo = string.Join('\n', script.Replace("\r\n", "\n").Split('\n')
+            .Where(linea => !linea.Trim().Equals("GO", StringComparison.OrdinalIgnoreCase)));
+        foreach (var parte in sinGo.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var sql = parte.Trim();
+            if (sql.StartsWith("CREATE", StringComparison.OrdinalIgnoreCase)) yield return sql;
+        }
+    }
+
+    static string? TablaNueva(string sql)
+    {
+        var m = Regex.Match(sql, @"CREATE TABLE\s+(?:IF NOT EXISTS\s+)?(?:\[dbo\]\.)?[\[""]?(Sitios|VentajasSitio|PreguntasSitio)[\[""]?", RegexOptions.IgnoreCase);
+        return m.Success ? m.Groups[1].Value : null;
+    }
+
+    static string? IndiceNuevo(string sql)
+    {
+        var m = Regex.Match(sql, @"CREATE\s+(?:UNIQUE\s+)?INDEX\s+.+?\s+ON\s+(?:\[dbo\]\.)?[\[""]?(Sitios|VentajasSitio|PreguntasSitio)[\[""]?", RegexOptions.IgnoreCase);
+        return m.Success ? m.Groups[1].Value : null;
     }
 
     public static async Task Asegurar(AcademiaDb db, IPasswordHasher<Usuario> hash, IConfiguration config)

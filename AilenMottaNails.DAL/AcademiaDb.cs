@@ -13,6 +13,9 @@ public class AcademiaDb(DbContextOptions<AcademiaDb> options) : DbContext(option
     public DbSet<Pago> Pagos => Set<Pago>();
     public DbSet<Ajustes> Ajustes => Set<Ajustes>();
     public DbSet<Registro> Registros => Set<Registro>();
+    public DbSet<Sitio> Sitios => Set<Sitio>();
+    public DbSet<VentajaSitio> VentajasSitio => Set<VentajaSitio>();
+    public DbSet<PreguntaSitio> PreguntasSitio => Set<PreguntaSitio>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -29,5 +32,9 @@ public class AcademiaDb(DbContextOptions<AcademiaDb> options) : DbContext(option
         model.Entity<Pago>().HasIndex(p => new { p.UsuarioId, p.CursoId, p.Fecha });
         model.Entity<Pago>().Property(p => p.Actualizado).IsConcurrencyToken();
         model.Entity<Registro>().HasIndex(r => r.Fecha);
+        model.Entity<Sitio>().HasMany(s => s.Ventajas).WithOne().HasForeignKey(v => v.SitioId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<Sitio>().HasMany(s => s.Preguntas).WithOne().HasForeignKey(p => p.SitioId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<VentajaSitio>().HasIndex(v => new { v.SitioId, v.Orden });
+        model.Entity<PreguntaSitio>().HasIndex(p => new { p.SitioId, p.Orden });
     }
 }

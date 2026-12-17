@@ -178,4 +178,6 @@ textarea{resize:vertical}
     .perks .wrap>div,.perks .wrap>div:first-child{gap:6px}.perks .icon{width:22px}.perks strong{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+body[data-editor="1"] [data-seccion]{scroll-margin:72px}
+body[data-editor="1"] [data-seccion].elegida{outline:3px solid var(--rose);outline-offset:-3px}
 @media print{.no-print,header,footer,dialog{display:none!important}}

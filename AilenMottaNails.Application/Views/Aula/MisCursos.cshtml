@@ -1,6 +1,7 @@
 @model AilenMottaNails.Application.Controllers.PanelAlumno
 @{
-    ViewData["Title"] = "Mis cursos";
+    var sitio = ViewData["Sitio"] as SitioDocumento ?? SitioPublico.Defecto();
+    ViewData["Title"] = sitio.NavAula;
 }
 @section Styles {
     <link rel="stylesheet" href="/aula.css" asp-append-version="true" />
@@ -8,8 +9,8 @@
 
 <div class="wrap section aula-panel" data-panel>
     <div class="aula-between">
-        <h1>Mis cursos</h1>
-        <a class="aula-link" href="/#cursos">Explorar cursos <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"/></svg></a>
+        <h1>@sitio.NavAula</h1>
+        <a class="aula-link" href="/#cursos">@sitio.PortadaBoton <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"/></svg></a>
     </div>
     <div class="aula-notice" role="status" hidden data-verificacion>
         <span></span>
@@ -18,9 +19,9 @@
     @if (Model.Cursos.Length == 0)
     {
         <div class="aula-empty">
-            <h2>Todavía no tenés cursos activos</h2>
-            <p>Acá vas a encontrar tus clases y certificados. Si hiciste una compra, el curso se habilita cuando se aprueba el pago.</p>
-            <a href="/#cursos" class="btn">Ver cursos</a>
+            <h2>@sitio.AulaVacioTitulo</h2>
+            <p>@sitio.AulaVacioTexto</p>
+            <a href="/#cursos" class="btn">@sitio.AulaVacioBoton</a>
         </div>
     }
     else

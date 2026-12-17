@@ -106,3 +106,97 @@ public class Ajustes
     [JsonIgnore] public byte[] Llave { get; set; } = System.Security.Cryptography.RandomNumberGenerator.GetBytes(64);
     [ConcurrencyCheck] public bool Activado { get; set; }
 }
+
+public class Sitio
+{
+    public int Id { get; set; }
+    public DateTime Actualizado { get; set; } = DateTime.UtcNow;
+    [MaxLength(80)] public string Marca { get; set; } = "";
+    [MaxLength(20)] public string MarcaDetalle { get; set; } = "";
+    [MaxLength(80)] public string Nombre { get; set; } = "";
+    [MaxLength(40)] public string NavInicio { get; set; } = "";
+    [MaxLength(40)] public string NavCursos { get; set; } = "";
+    [MaxLength(40)] public string NavSobre { get; set; } = "";
+    [MaxLength(48)] public string NavPreguntas { get; set; } = "";
+    [MaxLength(40)] public string NavIngresar { get; set; } = "";
+    [MaxLength(40)] public string NavCuenta { get; set; } = "";
+    [MaxLength(40)] public string NavAula { get; set; } = "";
+    [MaxLength(40)] public string NavPanel { get; set; } = "";
+    [MaxLength(40)] public string NavSalir { get; set; } = "";
+    public bool PortadaVisible { get; set; } = true;
+    [MaxLength(80)] public string PortadaAntetitulo { get; set; } = "";
+    [MaxLength(180)] public string PortadaTitulo { get; set; } = "";
+    [MaxLength(500)] public string PortadaTexto { get; set; } = "";
+    [MaxLength(60)] public string PortadaBoton { get; set; } = "";
+    [MaxLength(60)] public string PortadaSecundario { get; set; } = "";
+    [MaxLength(2000)] public string PortadaImagen { get; set; } = "";
+    [MaxLength(180)] public string PortadaAlt { get; set; } = "";
+    [MaxLength(80)] public string Sello { get; set; } = "";
+    [MaxLength(8)] public string SelloCentro { get; set; } = "";
+    [MaxLength(2000)] public string Video { get; set; } = "";
+    [MaxLength(160)] public string VideoEtiqueta { get; set; } = "";
+    public bool VentajasVisible { get; set; } = true;
+    public bool CursosVisible { get; set; } = true;
+    public int OrdenCursos { get; set; } = 1;
+    [MaxLength(120)] public string CursosTitulo { get; set; } = "";
+    [MaxLength(200)] public string CursosVacio { get; set; } = "";
+    [MaxLength(40)] public string FiltroTodos { get; set; } = "";
+    [MaxLength(40)] public string FiltroGratis { get; set; } = "";
+    [MaxLength(40)] public string VerCurso { get; set; } = "";
+    [MaxLength(40)] public string IrAlAula { get; set; } = "";
+    [MaxLength(40)] public string Proximamente { get; set; } = "";
+    public bool SobreVisible { get; set; } = true;
+    public int OrdenSobre { get; set; } = 2;
+    [MaxLength(80)] public string SobreAntetitulo { get; set; } = "";
+    [MaxLength(120)] public string SobreTitulo { get; set; } = "";
+    [MaxLength(800)] public string SobreUno { get; set; } = "";
+    [MaxLength(800)] public string SobreDos { get; set; } = "";
+    [MaxLength(80)] public string SobreFirma { get; set; } = "";
+    [MaxLength(2000)] public string SobreImagen { get; set; } = "";
+    [MaxLength(180)] public string SobreAlt { get; set; } = "";
+    public bool FaqVisible { get; set; } = true;
+    public int OrdenFaq { get; set; } = 3;
+    [MaxLength(120)] public string FaqTitulo { get; set; } = "";
+    [MaxLength(40)] public string PieCursos { get; set; } = "";
+    [MaxLength(40)] public string PieAula { get; set; } = "";
+    [MaxLength(40)] public string PieAdmin { get; set; } = "";
+    [MaxLength(200)] public string PieContacto { get; set; } = "";
+    [MaxLength(320)] public string Meta { get; set; } = "";
+    [MaxLength(300)] public string AvisoDatos { get; set; } = "";
+    [MaxLength(60)] public string VolverCursos { get; set; } = "";
+    [MaxLength(40)] public string NivelPrefijo { get; set; } = "";
+    [MaxLength(120)] public string CertificadoLinea { get; set; } = "";
+    [MaxLength(60)] public string Continuar { get; set; } = "";
+    [MaxLength(240)] public string MuestraAviso { get; set; } = "";
+    [MaxLength(60)] public string VerOtros { get; set; } = "";
+    [MaxLength(60)] public string EmpezarGratis { get; set; } = "";
+    [MaxLength(80)] public string Comprar { get; set; } = "";
+    [MaxLength(200)] public string AvisoCuenta { get; set; } = "";
+    [MaxLength(80)] public string Programa { get; set; } = "";
+    [MaxLength(120)] public string AulaVacioTitulo { get; set; } = "";
+    [MaxLength(400)] public string AulaVacioTexto { get; set; } = "";
+    [MaxLength(60)] public string AulaVacioBoton { get; set; } = "";
+    public List<VentajaSitio> Ventajas { get; set; } = [];
+    public List<PreguntaSitio> Preguntas { get; set; } = [];
+}
+
+public class VentajaSitio
+{
+    public int Id { get; set; }
+    public int SitioId { get; set; }
+    public int Orden { get; set; }
+    public bool Visible { get; set; } = true;
+    [MaxLength(40)] public string Icono { get; set; } = "";
+    [MaxLength(80)] public string Titulo { get; set; } = "";
+    [MaxLength(120)] public string Texto { get; set; } = "";
+}
+
+public class PreguntaSitio
+{
+    public int Id { get; set; }
+    public int SitioId { get; set; }
+    public int Orden { get; set; }
+    public bool Visible { get; set; } = true;
+    [MaxLength(220)] public string Pregunta { get; set; } = "";
+    [MaxLength(1500)] public string Respuesta { get; set; } = "";
+}

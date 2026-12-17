@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using AilenMottaNails.BLL.Service;
 using AilenMottaNails.DAL;
 using AilenMottaNails.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -9,20 +10,26 @@ namespace AilenMottaNails.Application.Controllers;
 
 public record Ficha(int Id, string Titulo, string Nivel, string Descripcion, string Imagen, int Precio,
     bool Muestra, int Clases, bool Inscripta);
+public record Portada(List<Ficha> Cursos, SitioDocumento Sitio);
 
-public class InicioController(AcademiaDb db) : Controller
+public class InicioController(AcademiaDb db, SitioLectura sitio) : Controller
 {
     int Alumna => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
+    bool Editor => Request.Query["editor"] == "1" && (User.IsInRole("Administrador") || User.IsInRole("Admin"));
 
     [HttpGet("/")]
     public async Task<IActionResult> Index()
     {
         var id = Alumna;
-        return View(await db.Cursos.AsNoTracking().Where(c => c.Publicado)
+        var editor = Editor;
+        var pagina = await sitio.Actual();
+        ViewData["Sitio"] = pagina;
+        var cursos = await db.Cursos.AsNoTracking().Where(c => c.Publicado)
             .OrderBy(c => c.Muestra).ThenByDescending(c => c.Muestra ? -c.Id : c.Id)
             .Select(c => new Ficha(c.Id, c.Titulo, c.Nivel, c.Descripcion, c.Imagen, c.Precio,
-                c.Muestra, c.Lecciones.Count, db.Inscripciones.Any(i => i.UsuarioId == id && i.CursoId == c.Id && i.Activa)))
-            .ToListAsync());
+                c.Muestra, c.Lecciones.Count, !editor && db.Inscripciones.Any(i => i.UsuarioId == id && i.CursoId == c.Id && i.Activa)))
+            .ToListAsync();
+        return View(new Portada(cursos, pagina));
     }
 
     [HttpGet("/cursos/{id:int}")]
