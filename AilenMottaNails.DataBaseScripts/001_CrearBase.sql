@@ -1,4 +1,15 @@
-﻿CREATE TABLE [Ajustes] (
+﻿/*
+    Sistema Ailen Motta Nails
+    Tablas de la academia. No crea la base: eso lo hace 000_CrearBaseDeDatos.sql.
+
+    Ejecutalo una sola vez sobre AilenMottaNails, después de 000.
+    Si las tablas ya existen, no lo vuelvas a correr: este script no es idempotente.
+    No borra tablas.
+*/
+USE AilenMottaNails;
+GO
+
+CREATE TABLE [Ajustes] (
     [Id] int NOT NULL IDENTITY,
     [Url] nvarchar(max) NOT NULL,
     [Firma] nvarchar(max) NULL,

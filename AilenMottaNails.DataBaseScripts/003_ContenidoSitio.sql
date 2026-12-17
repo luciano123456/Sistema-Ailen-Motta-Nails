@@ -2,13 +2,17 @@
     Sistema Ailen Motta Nails
     Contenido editable de la página pública.
 
-    Ejecutalo en la base Academia después de 002_CrearAdministrador.sql.
-    Es idempotente: si las tablas ya existen, no las vuelve a crear.
+    Ejecutalo sobre la base AilenMottaNails después de 002_CrearAdministrador.sql.
+    El USE de abajo elige esa base.
+    Es idempotente: si las tablas ya existen, no las vuelve a crear y no borra datos.
 
     La aplicación también crea estas tablas al iniciar si faltan.
     Los textos en español se cargan en el primer arranque, cuando Sitios está vacía,
     así la portada se ve igual que antes de poder editarla.
 */
+USE AilenMottaNails;
+GO
+
 
 IF OBJECT_ID(N'dbo.Sitios', N'U') IS NULL
 BEGIN

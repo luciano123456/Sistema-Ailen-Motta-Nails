@@ -2,30 +2,27 @@
     Sistema Ailen Motta Nails
     Columnas de confirmación por correo y usuario administrador.
 
-    Ejecutalo en la base Academia después de 001_CrearBase.sql.
-    Es idempotente: si las columnas o el usuario ya existen, no los pisa.
+    Ejecutalo sobre la base AilenMottaNails después de 000_CrearBaseDeDatos.sql
+    y 001_CrearBase.sql. El USE de abajo elige esa base.
+    Es idempotente: si las columnas o el usuario ya existen, no los pisa
+    y no borra tablas.
 
-    La contraseña es la misma con la que entrás a Punto Impulso.
-    No se guarda en texto plano. Los dos sitios usan ASP.NET Core Identity
-    PasswordHasher, así que el hash de Usuarios.Contrasena de Punto Impulso
-    sirve tal cual en ClaveHash.
+    No guardes una contraseña en este archivo. Dejá @Correo y @ClaveHash
+    vacíos. El sitio crea la cuenta al arrancar si completás
+    Administrador:Correo y Administrador:Clave en
+    AilenMottaNails.Application\appsettings.local.json
+    (ese archivo no se sube a Git).
 
-    1. En SSMS, sobre la base PuntoImpulso:
-         SELECT Correo, Contrasena
-         FROM dbo.Usuarios u
-         INNER JOIN dbo.Roles r ON r.Id = u.IdRol
-         WHERE r.Nombre = N'Administrador';
-    2. Pegá ese correo y ese hash en las dos variables de abajo.
-    3. Ejecutá este archivo sobre la base de la academia.
+    Si ya tenés un hash de ASP.NET Core Identity PasswordHasher, podés
+    pegarlo en @ClaveHash junto con el correo. No es texto plano.
 
-    El correo de salida (Gmail, smtp.gmail.com, puerto 587) no va en este
-    script. Copiá el bloque "Correo" de
-    ImpulsoDigital\PuntoImpulso.Application\appsettings.local.json
-    a AilenMottaNails.Application\appsettings.local.json.
-    Si además completás Administrador:Correo y Administrador:Clave
-    con el mismo usuario y la misma contraseña de Punto Impulso,
-    el sitio crea la cuenta al arrancar aunque este INSERT quede vacío.
+    El correo de salida (Gmail, smtp.gmail.com, puerto 587) tampoco va acá.
+    Completá el bloque Correo en appsettings.local.json. Hay un ejemplo
+    vacío en appsettings.local.ejemplo.json.
 */
+USE AilenMottaNails;
+GO
+
 
 IF COL_LENGTH(N'dbo.Usuarios', N'Confirmado') IS NULL
     ALTER TABLE dbo.Usuarios ADD Confirmado bit NOT NULL
